@@ -1590,13 +1590,14 @@ void GetTMP125(void)
 	tmp125_val = (SPI_RxBuf[1]>>5) + (SPI_RxBuf[0]<<3);
 }
 
-// not only shutter status here, but also pll_locked
+// not only shutter status here, but also pll_locked and 1pps detect
 void Get_shutter_status(void)
 {
 	//bit5 is shutter_status;
 	//bit6 is light_sensor_status;
-	//bit8 is pll_locked
-	shutter_light_sensor_status =((XGpio_DiscreteRead(&Gpio_mech, GPIO_IN_CHAN))>>5) & (0x0b);
+	//bit8 is pll_locked;(10MHz detected)
+	//bit9 is 1PPS_detected;
+	shutter_light_sensor_status =((XGpio_DiscreteRead(&Gpio_mech, GPIO_IN_CHAN))>>5) & (0x01b);
 }
 //Send the housekeeping data
 void SendHouseKeeping(void)

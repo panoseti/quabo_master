@@ -300,6 +300,7 @@ architecture struct of xwrc_board_quabo is
   signal wrc_aux_master_o :	t_wishbone_master_out;
   signal wrc_aux_master_i :	t_wishbone_master_in;
   
+  
 begin  -- architecture struct
 
   -----------------------------------------------------------------------------
@@ -532,5 +533,7 @@ begin  -- architecture struct
 --    wrf_src_i => wrc_frabic_snk_o,
 --    wb_i      => wrc_aux_master_o,
 --    wb_o      => wrc_aux_master_i);
-    pll_locked_o <= ext_ref_mul_locked;
+    pll_locked_o <= ext_ref_mul_locked; -- added by Wei
+    
+      
 end architecture struct;

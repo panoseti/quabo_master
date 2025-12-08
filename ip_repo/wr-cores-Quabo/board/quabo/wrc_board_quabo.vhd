@@ -182,7 +182,8 @@ entity wrc_board_quabo is
 --	clk_10m_sys_o : out std_logic;
 	clk_sys_o : out std_logic;
 	tm_tai_o  : out std_logic_vector(9 downto 0);
-	pll_locked_o: out std_logic
+	pll_locked_o: out std_logic;
+	ext_pps_detect: out std_logic
 
   );
 end entity wrc_board_quabo;
@@ -298,6 +299,10 @@ architecture top of wrc_board_quabo is
   --signal clk_ext_10m_p_i :  std_logic;
   --signal clk_ext_10m_n_i :  std_logic;
   -- signal pps_i           :  std_logic;
+  -- added by Wei for 1PPS detection
+  signal ext_clk_counter: unsigned(23 downto 0) := (others => '0');
+  constant MAX_COUNT: unsigned(23 downto 0) := (others => '1');
+  constant THRESHOLD: unsigned(23 downto 0) := to_unsigned(10000000, 24);
 begin  -- architecture top
 
   -----------------------------------------------------------------------------
@@ -492,5 +497,21 @@ begin  -- architecture top
 --    pulse_i    => wrc_pps_led,
 ----    extended_o => dio_led_top_o);
 --	 extended_o => led_o);
+
+-- added by Wei for checking external 1PPS
+pps_detection: process(clk_ext_10m)
+begin
+    if rising_edge(clk_ext_10m) then
+        if pps_i = '1' then
+            ext_clk_counter <= (others => '0');
+        elsif ext_clk_counter < MAX_COUNT then
+            ext_clk_counter <= ext_clk_counter + 1;  
+        else
+            ext_clk_counter <= ext_clk_counter;
+        end if;
+    end if;
+end process;   
+
+ext_pps_detect <= '0' when ext_clk_counter > THRESHOLD else '1';
 
 end architecture top;

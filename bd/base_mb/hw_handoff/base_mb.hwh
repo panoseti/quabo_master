@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Sun Oct 12 21:20:37 2025" VIVADOVERSION="2018.3">
+<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Thu Nov 27 14:54:53 2025" VIVADOVERSION="2018.3">
 
   <SYSTEMINFO ARCH="kintex7" DEVICE="7k160t" NAME="base_mb" PACKAGE="fbg676" SPEEDGRADE="-1"/>
 
@@ -1285,7 +1285,7 @@
         <PARAMETER NAME="DIN_WIDTH" VALUE="32"/>
         <PARAMETER NAME="DIN_FROM" VALUE="30"/>
         <PARAMETER NAME="DIN_TO" VALUE="30"/>
-        <PARAMETER NAME="Component_Name" VALUE="base_mb_Bit_16_18_1"/>
+        <PARAMETER NAME="Component_Name" VALUE="base_mb_Bit_10_13_0"/>
         <PARAMETER NAME="DOUT_WIDTH" VALUE="1"/>
         <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
       </PARAMETERS>
@@ -3119,9 +3119,9 @@
             <CONNECTION INSTANCE="xlslice_1" PORT="Dout"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" NAME="pps_inside_in" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_pps_o">
+        <PORT DIR="I" NAME="pps_inside_in" SIGIS="undef" SIGNAME="delay_0_dout">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="wrc_board_quabo_Light_0" PORT="pps_o"/>
+            <CONNECTION INSTANCE="delay_0" PORT="dout"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="I" NAME="pps_sw_in" SIGIS="undef" SIGNAME="Bit_30_30_Dout">
@@ -14968,7 +14968,7 @@
             <REGISTER NAME="GPIO2_DATA">
               <PROPERTY NAME="DESCRIPTION" VALUE="Channel-2 AXI GPIO Data register"/>
               <PROPERTY NAME="ADDRESS_OFFSET" VALUE="0x8"/>
-              <PROPERTY NAME="SIZE" VALUE="9"/>
+              <PROPERTY NAME="SIZE" VALUE="10"/>
               <PROPERTY NAME="ACCESS" VALUE="read-write"/>
               <PROPERTY NAME="IS_ENABLED" VALUE="true"/>
               <PROPERTY NAME="RESET_VALUE" VALUE="0x0"/>
@@ -14981,14 +14981,14 @@
                   <PROPERTY NAME="WRITE_CONSTRAINT" VALUE="0"/>
                   <PROPERTY NAME="READ_ACTION" VALUE=""/>
                   <PROPERTY NAME="BIT_OFFSET" VALUE="0"/>
-                  <PROPERTY NAME="BIT_WIDTH" VALUE="9"/>
+                  <PROPERTY NAME="BIT_WIDTH" VALUE="10"/>
                 </FIELD>
               </FIELDS>
             </REGISTER>
             <REGISTER NAME="GPIO2_TRI">
               <PROPERTY NAME="DESCRIPTION" VALUE="Channel-2 AXI GPIO 3-State Control register"/>
               <PROPERTY NAME="ADDRESS_OFFSET" VALUE="0xC"/>
-              <PROPERTY NAME="SIZE" VALUE="9"/>
+              <PROPERTY NAME="SIZE" VALUE="10"/>
               <PROPERTY NAME="ACCESS" VALUE="read-write"/>
               <PROPERTY NAME="IS_ENABLED" VALUE="true"/>
               <PROPERTY NAME="RESET_VALUE" VALUE="0x0"/>
@@ -15001,7 +15001,7 @@
                   <PROPERTY NAME="WRITE_CONSTRAINT" VALUE="0"/>
                   <PROPERTY NAME="READ_ACTION" VALUE=""/>
                   <PROPERTY NAME="BIT_OFFSET" VALUE="0"/>
-                  <PROPERTY NAME="BIT_WIDTH" VALUE="9"/>
+                  <PROPERTY NAME="BIT_WIDTH" VALUE="10"/>
                 </FIELD>
               </FIELDS>
             </REGISTER>
@@ -15093,7 +15093,7 @@
         <PARAMETER NAME="C_S_AXI_ADDR_WIDTH" VALUE="9"/>
         <PARAMETER NAME="C_S_AXI_DATA_WIDTH" VALUE="32"/>
         <PARAMETER NAME="C_GPIO_WIDTH" VALUE="32"/>
-        <PARAMETER NAME="C_GPIO2_WIDTH" VALUE="9"/>
+        <PARAMETER NAME="C_GPIO2_WIDTH" VALUE="10"/>
         <PARAMETER NAME="C_ALL_INPUTS" VALUE="0"/>
         <PARAMETER NAME="C_ALL_INPUTS_2" VALUE="1"/>
         <PARAMETER NAME="C_ALL_OUTPUTS" VALUE="1"/>
@@ -15216,7 +15216,7 @@
             <CONNECTION INSTANCE="Bit_23_23" PORT="Din"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" LEFT="8" NAME="gpio2_io_i" RIGHT="0" SIGIS="undef" SIGNAME="xlconcat_2_dout">
+        <PORT DIR="I" LEFT="9" NAME="gpio2_io_i" RIGHT="0" SIGIS="undef" SIGNAME="xlconcat_2_dout">
           <CONNECTIONS>
             <CONNECTION INSTANCE="xlconcat_2" PORT="dout"/>
           </CONNECTIONS>
@@ -22923,6 +22923,7 @@
         </PORT>
         <PORT CLKFREQUENCY="62500000" DIR="O" NAME="clk_62m5" SIGIS="clk" SIGNAME="clk_wiz_0_clk_62m5">
           <CONNECTIONS>
+            <CONNECTION INSTANCE="delay_0" PORT="clk"/>
             <CONNECTION INSTANCE="elapsed_time_gen_0" PORT="clk_62m5"/>
           </CONNECTIONS>
         </PORT>
@@ -23626,6 +23627,31 @@
           <CONNECTIONS>
             <CONNECTION INSTANCE="rst_clk_wiz_1_100M" PORT="dcm_locked"/>
             <CONNECTION INSTANCE="rst_clk_wiz_1_100M_1" PORT="dcm_locked"/>
+          </CONNECTIONS>
+        </PORT>
+      </PORTS>
+      <BUSINTERFACES/>
+    </MODULE>
+    <MODULE COREREVISION="1" FULLNAME="/delay_0" HWVERSION="1.0" INSTANCE="delay_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="delay" VLNV="xilinx.com:module_ref:delay:1.0">
+      <DOCUMENTS/>
+      <PARAMETERS>
+        <PARAMETER NAME="Component_Name" VALUE="base_mb_delay_0_0"/>
+        <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
+      </PARAMETERS>
+      <PORTS>
+        <PORT CLKFREQUENCY="62500000" DIR="I" NAME="clk" SIGIS="clk" SIGNAME="clk_wiz_0_clk_62m5">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="clk_wiz_0" PORT="clk_62m5"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="din" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_pps_o">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="wrc_board_quabo_Light_0" PORT="pps_o"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="dout" SIGIS="undef" SIGNAME="delay_0_dout">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="PPS_IO_0" PORT="pps_inside_in"/>
           </CONNECTIONS>
         </PORT>
       </PORTS>
@@ -29181,7 +29207,7 @@
       </PORTS>
       <BUSINTERFACES/>
     </MODULE>
-    <MODULE COREREVISION="2" FULLNAME="/wrc_board_quabo_Light_0" HWVERSION="1.7" INSTANCE="wrc_board_quabo_Light_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="wrc_board_quabo_Light" VLNV="user.org:user:wrc_board_quabo_Light:1.7">
+    <MODULE COREREVISION="2" FULLNAME="/wrc_board_quabo_Light_0" HWVERSION="1.8" INSTANCE="wrc_board_quabo_Light_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="wrc_board_quabo_Light" VLNV="user.org:user:wrc_board_quabo_Light:1.8">
       <DOCUMENTS/>
       <PARAMETERS>
         <PARAMETER NAME="g_dpram_initf" VALUE="../../../../quabo_master/ip_repo/wr-cores-Quabo/ram_init/wrc_phy16_sdb.bram"/>
@@ -29325,7 +29351,7 @@
         </PORT>
         <PORT DIR="O" NAME="pps_o" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_pps_o">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="PPS_IO_0" PORT="pps_inside_in"/>
+            <CONNECTION INSTANCE="delay_0" PORT="din"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="clk_sys_o" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_clk_sys_o">
@@ -29341,6 +29367,11 @@
         <PORT DIR="O" NAME="pll_locked_o" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_pll_locked_o">
           <CONNECTIONS>
             <CONNECTION INSTANCE="xlconcat_2" PORT="In8"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="ext_pps_detect" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_ext_pps_detect">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="xlconcat_2" PORT="In9"/>
           </CONNECTIONS>
         </PORT>
       </PORTS>
@@ -29913,8 +29944,8 @@
         <PARAMETER NAME="IN29_WIDTH" VALUE="1"/>
         <PARAMETER NAME="IN30_WIDTH" VALUE="1"/>
         <PARAMETER NAME="IN31_WIDTH" VALUE="1"/>
-        <PARAMETER NAME="dout_width" VALUE="9"/>
-        <PARAMETER NAME="NUM_PORTS" VALUE="9"/>
+        <PARAMETER NAME="dout_width" VALUE="10"/>
+        <PARAMETER NAME="NUM_PORTS" VALUE="10"/>
         <PARAMETER NAME="Component_Name" VALUE="base_mb_xlconcat_2_0"/>
         <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
       </PARAMETERS>
@@ -29964,7 +29995,12 @@
             <CONNECTION INSTANCE="wrc_board_quabo_Light_0" PORT="pll_locked_o"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="O" LEFT="8" NAME="dout" RIGHT="0" SIGIS="undef" SIGNAME="xlconcat_2_dout">
+        <PORT DIR="I" LEFT="0" NAME="In9" RIGHT="0" SIGIS="undef" SIGNAME="wrc_board_quabo_Light_0_ext_pps_detect">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="wrc_board_quabo_Light_0" PORT="ext_pps_detect"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="9" NAME="dout" RIGHT="0" SIGIS="undef" SIGNAME="xlconcat_2_dout">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_gpio_mech" PORT="gpio2_io_i"/>
           </CONNECTIONS>
