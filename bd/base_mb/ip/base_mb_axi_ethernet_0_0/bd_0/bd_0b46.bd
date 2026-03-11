@@ -1099,16 +1099,22 @@
       }
     },
     "interface_nets": {
-      "eth_buf_S_AXI_2TEMAC": {
+      "pcs_pma_sfp": {
         "interface_ports": [
-          "eth_buf/S_AXI_2TEMAC",
-          "mac/s_axi"
+          "sfp",
+          "pcs_pma/sfp"
         ]
       },
-      "s_axi_1": {
+      "mac_gmii": {
         "interface_ports": [
-          "s_axi",
-          "eth_buf/S_AXI"
+          "mac/gmii",
+          "pcs_pma/gmii_pcs_pma"
+        ]
+      },
+      "mac_m_axis_rx": {
+        "interface_ports": [
+          "eth_buf/RX_AXIS_MAC",
+          "mac/m_axis_rx"
         ]
       },
       "eth_buf_AXI_STR_RXD": {
@@ -1123,34 +1129,22 @@
           "mac/s_axis_tx"
         ]
       },
-      "mac_m_axis_rx": {
+      "s_axi_1": {
         "interface_ports": [
-          "eth_buf/RX_AXIS_MAC",
-          "mac/m_axis_rx"
+          "s_axi",
+          "eth_buf/S_AXI"
         ]
       },
-      "pcs_pma_sfp": {
+      "eth_buf_S_AXI_2TEMAC": {
         "interface_ports": [
-          "sfp",
-          "pcs_pma/sfp"
-        ]
-      },
-      "mac_gmii": {
-        "interface_ports": [
-          "mac/gmii",
-          "pcs_pma/gmii_pcs_pma"
+          "eth_buf/S_AXI_2TEMAC",
+          "mac/s_axi"
         ]
       },
       "s_axis_txc_1": {
         "interface_ports": [
           "s_axis_txc",
           "eth_buf/AXI_STR_TXC"
-        ]
-      },
-      "s_axis_txd_1": {
-        "interface_ports": [
-          "s_axis_txd",
-          "eth_buf/AXI_STR_TXD"
         ]
       },
       "eth_buf_AXI_STR_RXS": {
@@ -1163,6 +1157,12 @@
         "interface_ports": [
           "mgt_clk",
           "pcs_pma/gtrefclk_in"
+        ]
+      },
+      "s_axis_txd_1": {
+        "interface_ports": [
+          "s_axis_txd",
+          "eth_buf/AXI_STR_TXD"
         ]
       }
     },

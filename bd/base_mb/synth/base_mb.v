@@ -1,7 +1,7 @@
 //Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2018.3 (lin64) Build 2405991 Thu Dec  6 23:36:41 MST 2018
-//Date        : Thu Nov 27 14:54:48 2025
+//Date        : Mon Mar  9 21:22:41 2026
 //Host        : acme1 running 64-bit Ubuntu 16.04.2 LTS
 //Command     : generate_target base_mb.bd
 //Design      : base_mb
@@ -9,7 +9,7 @@
 //--------------------------------------------------------------------------------
 `timescale 1 ps / 1 ps
 
-(* CORE_GENERATION_INFO = "base_mb,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=base_mb,x_ipVersion=1.00.a,x_ipLanguage=VERILOG,numBlks=126,numReposBlks=97,numNonXlnxBlks=9,numHierBlks=29,maxHierDepth=1,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=22,numPkgbdBlks=0,bdsource=USER,da_aeth_cnt=2,da_axi4_cnt=29,da_board_cnt=6,da_clkrst_cnt=3,da_mb_cnt=1,synth_mode=Global}" *) (* HW_HANDOFF = "base_mb.hwdef" *) 
+(* CORE_GENERATION_INFO = "base_mb,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=base_mb,x_ipVersion=1.00.a,x_ipLanguage=VERILOG,numBlks=127,numReposBlks=98,numNonXlnxBlks=9,numHierBlks=29,maxHierDepth=1,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=23,numPkgbdBlks=0,bdsource=USER,da_aeth_cnt=2,da_axi4_cnt=29,da_board_cnt=6,da_clkrst_cnt=3,da_mb_cnt=1,synth_mode=Global}" *) (* HW_HANDOFF = "base_mb.hwdef" *) 
 module base_mb
    (ADC_DIN_N,
     ADC_DIN_P,
@@ -876,6 +876,8 @@ module base_mb
   wire [1:0]or_trig2_0_1;
   wire [1:0]or_trig3_0_1;
   wire pinout_three_state_0_d_io;
+  wire pps_cleaner_0_clk_10m_out;
+  wire pps_cleaner_0_pps_out;
   wire pps_i_0_1;
   wire [0:0]rst_clk_wiz_1_100M_1_peripheral_aresetn;
   wire [0:0]rst_clk_wiz_1_100M_bus_struct_reset;
@@ -2551,6 +2553,11 @@ module base_mb
         .d_io(pinout_three_state_0_d_io),
         .pos0(xlslice_0_Dout1),
         .pos1(xlslice_1_Dout1));
+  base_mb_pps_cleaner_0_0 pps_cleaner_0
+       (.clk_10m_in(IBUFDS_FOR_CLK_1_O),
+        .clk_10m_out(pps_cleaner_0_clk_10m_out),
+        .pps_in(pps_i_0_1),
+        .pps_out(pps_cleaner_0_pps_out));
   base_mb_rst_clk_wiz_1_100M_0 rst_clk_wiz_1_100M
        (.aux_reset_in(axi_timebase_wdt_0_wdt_reset),
         .bus_struct_reset(rst_clk_wiz_1_100M_bus_struct_reset),
@@ -2583,7 +2590,7 @@ module base_mb
        (.clk_125m_gtx_n_i(clk_125m_gtx_n_i_0_1),
         .clk_125m_gtx_p_i(clk_125m_gtx_p_i_0_1),
         .clk_20m_vcxo_i(clk_20m_vcxo_i_0_1),
-        .clk_ext_10m(IBUFDS_FOR_CLK_1_O),
+        .clk_ext_10m(pps_cleaner_0_clk_10m_out),
         .clk_sys_o(wrc_board_quabo_Light_0_clk_sys_o1),
         .ext_pps_detect(wrc_board_quabo_Light_0_ext_pps_detect),
         .onewire_b(onewire_b_0),
@@ -2592,7 +2599,7 @@ module base_mb
         .pll_locked_o(wrc_board_quabo_Light_0_pll_locked_o),
         .plldac_din_o(wrc_board_quabo_Light_0_plldac_din_o),
         .plldac_sclk_o(wrc_board_quabo_Light_0_plldac_sclk_o),
-        .pps_i(pps_i_0_1),
+        .pps_i(pps_cleaner_0_pps_out),
         .pps_o(wrc_board_quabo_Light_0_pps_o),
         .reset_i(xlconstant_4_dout),
         .sfp_los_i(sfp_los_i_0_1),
