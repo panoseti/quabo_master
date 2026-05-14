@@ -153,7 +153,7 @@ end
 
 // pulse width is 20ms
 // make the phase offset between the internal 1pps and 10MHz the same as the input 
-assign pps_out = (cnt <= 4000000) && (cnt >= 199999996);
+assign pps_out = (cnt <= 4000000) || (cnt >= 199999996);
 
 // 10MHz output is the input
 assign clk_10m_out = clk_10m_in;
