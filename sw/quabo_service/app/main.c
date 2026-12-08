@@ -459,7 +459,9 @@ int main()
 		 //Set all outputs low
 		 XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, 0X200000);
 
-		 XGpio_DiscreteWrite(&Gpio, GPIO_OUT_CHAN, 0x0);
+		 //Keep bit31 = ext_pps_io (1: SMA_J1 is an input, as the GPIO reset value C_DOUT_DEFAULT);
+		 //writing 0 here would turn J1 into an output until UpdateGPIO() below
+		 XGpio_DiscreteWrite(&Gpio, GPIO_OUT_CHAN, (u32)ext_pps_io << 31);
 		 //Set HVRSTb low, so HV disabled, stim on, stim_level= 50%
 		 stim_on = 1;
 		 stim_level = 0x80;
