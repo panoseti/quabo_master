@@ -1,0 +1,27 @@
+# The Quabo flash image (was scripts/create_binfile.tcl): firmware ID in the FWID LUT,
+# bitstream with quabo_service in the MicroBlaze BRAM, 32 MB SPIx1 .bin.
+
+[image.quabo]
+design  = "quabo_firmware"
+sw      = ["quabo_service"]
+name    = "quabo_${vars.FW_VERSION}_${vars.FWID_TIME}"
+outputs = ["bin", "bit", "prm"]
+
+# FWID: 4-character version + build time (epoch - 1e9) in ROM64X1_FWID's INIT
+[[image.quabo.steps]]
+tcl  = "hw/tcl/set_fwid.tcl"
+args = { VERSION = "${vars.FW_VERSION}" }
+sets = ["FWID_TIME"]
+
+[[image.quabo.steps]]
+builtin = "write_bitstream"
+
+[[image.quabo.steps]]
+builtin = "embed_elf"
+
+[[image.quabo.steps]]
+builtin = "write_cfgmem"
+format  = "bin"                               # size and interface from the platform's [flash]
+
+[release]
+dir = "release"

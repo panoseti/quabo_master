@@ -1,0 +1,32 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+[ip_package.wrc_board_quabo_Light]
+vendor          = "user.org"                 # user.org:user:wrc_board_quabo_Light:1.8, as in the block design
+library         = "user"
+taxonomy        = "/UserIP"
+bus_definitions = ["../../interfaces/*.xml"] # sfp, uart, flash_spi; shipped with the IP
+
+# Bus interfaces of the custom bus types (logical port names = HDL port names)
+[ip_package.wrc_board_quabo_Light.interfaces.sfp]
+bus   = "user.org:user:sfp:1.0"
+mode  = "master"
+ports = { sfp_los_i = "sfp_los_i", sfp_mod_def0_i = "sfp_mod_def0_i", sfp_mod_def1_b = "sfp_mod_def1_b", sfp_mod_def2_b = "sfp_mod_def2_b", sfp_rate_select_o = "sfp_rate_select_o", sfp_rxn_i = "sfp_rxn_i", sfp_rxp_i = "sfp_rxp_i", sfp_tx_disable_o = "sfp_tx_disable_o", sfp_tx_fault_i = "sfp_tx_fault_i", sfp_txn_o = "sfp_txn_o", sfp_txp_o = "sfp_txp_o" }
+
+[ip_package.wrc_board_quabo_Light.interfaces.uart]
+bus   = "user.org:user:uart:1.0"
+mode  = "master"
+ports = { uart_rxd_i = "uart_rxd_i", uart_txd_o = "uart_txd_o" }
+
+[ip_package.wrc_board_quabo_Light.interfaces.flash_spi]
+bus   = "user:user:flash_spi:1.0"
+mode  = "master"
+ports = { spi_miso_i = "spi_miso_i", spi_mosi_o = "spi_mosi_o", spi_ncs_o = "spi_ncs_o", spi_sclk_o = "spi_sclk_o" }

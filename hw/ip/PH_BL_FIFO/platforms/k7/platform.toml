@@ -1,0 +1,42 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+# RAMs and FIFO as customized in the original IP (Vivado 2018.3, no .coe)
+[provides.phfifo]
+xci = "ip/phfifo/phfifo.xci"
+
+[provides.bl_bram]
+xci = "ip/bl_bram/bl_bram.xci"
+
+[provides.remap_bram]
+xci = "ip/remap_bram/remap_bram.xci"
+
+[provides.ph_bram]
+xci = "ip/ph_bram/ph_bram.xci"
+
+[ip_package.PH_BL_FIFO]
+vendor   = "user.org"                        # user.org:user:PH_BL_FIFO:3.3, as in the block design
+library  = "user"
+taxonomy = "AXI_Peripheral"
+driver   = "../../drivers/PH_BL_FIFO_v1_0"   # SDK driver of the original IP: writes XPAR_<cell>_S00_AXI_BASEADDR
+
+# The AXI4-Lite slave as in the original IP: interface S00_AXI (Vivado infers s00_axi on the
+# s00_axi_* ports; it is renamed), address block S00_AXI_reg, address exported as
+# C_S00_AXI_BASEADDR / HIGHADDR (IP parameters outside the HDL) -> XPAR_<cell>_S00_AXI_BASEADDR
+[ip_package.PH_BL_FIFO.interfaces.S00_AXI]
+type       = "aximm"
+mode       = "slave"
+memory_map = { block = "S00_AXI_reg", range = 4096, base_param = "C_S00_AXI_BASEADDR", high_param = "C_S00_AXI_HIGHADDR" }
+
+[ip_package.PH_BL_FIFO.interfaces.axi_str_rxd]
+type  = "axis"
+mode  = "slave"
+ports = "axi_str_rxd_*"

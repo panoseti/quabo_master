@@ -1,0 +1,63 @@
+# quabo_firmware_dev: FPGA firmware of the PANOSETI Quabo (quadrant board): a MicroBlaze block
+# design (base_mb) with the MAROC readout, White Rabbit core and two Ethernet ports, its
+# MicroBlaze software and the flash image. Migrated from quabo_master (Vivado 2018.3 GUI
+# project) with fpgabuild 0.7.1; all custom IPs are built from source (hw/ip/*).
+# The board (part, pins, block design) is in platforms/<platform>/platform.toml; where the
+# tools are installed on this machine is in fpgabuild.local.toml (not committed).
+
+[project]
+name             = "quabo_firmware_dev"
+version          = "0.1.0"
+default_platform = "k7-quabo-qfp"
+fpgabuild        = ">=0.7"
+
+# HDL of the block design's module references (from quabo_master/hdl)
+[library.quabo_rtl]
+sources  = ["hw/rtl/*.v"]
+requires = ["imfifo"]                         # IM_FIFO.v instantiates it; the platform provides it
+
+[design.quabo_firmware]
+deps = ["quabo_rtl"]
+
+# The top level is the platform's block design base_mb (base_mb_wrapper is generated)
+[design.quabo_firmware.top]
+name = "base_mb"
+kind = "bd"
+
+# Cell settings that change: the pixel map of the board, and the WR core's LM32 firmware
+[design.quabo_firmware.top.maroc_dc_0.parameters]
+PCB_REV = "${vars.PCB_REV}"
+
+[design.quabo_firmware.top.wrc_board_quabo_Light_0.parameters]
+g_dpram_initf = "${project.dir}/hw/ip/wrc_board_quabo_Light/rtl/wr-cores/ram_init/wrc_phy16_sdb.bram"
+
+# The custom IPs, built from source (output = "ip")
+[subprojects]
+AXI_Stream_Switch_3   = { path = "hw/ip/AXI_Stream_Switch_3" }
+ETH_CORE_CTRL         = { path = "hw/ip/ETH_CORE_CTRL" }
+FIFO_for_AXIS         = { path = "hw/ip/FIFO_for_AXIS" }
+HighSpeed_Module      = { path = "hw/ip/HighSpeed_Module" }
+maroc_dc              = { path = "hw/ip/maroc_dc" }
+maroc_slow_control    = { path = "hw/ip/maroc_slow_control" }
+PH_BL_FIFO            = { path = "hw/ip/PH_BL_FIFO" }
+wrc_board_quabo_Light = { path = "hw/ip/wrc_board_quabo_Light" }
+
+# All variables are here: ${vars.NAME} in any value, vars.NAME in conditions.
+[vars]
+FW_VERSION = { python = "fw_version" }        # computed by extensions/version.py
+PCB_REV    = 0                                # QFP pixel map (maroc_dc PCB_REV); the BGA platform sets 1
+
+[vars.when."platform == k7-quabo-bga"]
+PCB_REV    = 1
+
+[flow]
+config = "flow.toml"                          # timing / message checks
+
+[image]
+config = "image.toml"                         # bitstream with the software, flash image, release
+
+# Embedded software: the MicroBlaze application quabo_service (BSP generated once with
+# hsi from the original SDK settings, see its sw.toml)
+[sw.quabo_service]
+config = "sw/quabo_service/sw.toml"
+design = "quabo_firmware"                     # the hardware it runs on

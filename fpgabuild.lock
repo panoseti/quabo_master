@@ -1,0 +1,91 @@
+# fpgabuild.lock: IP versions used by the builds of this project (generated; commit it).
+# Updated by 'fpgabuild build' and 'fpgabuild ip update'; checked by 'fpgabuild build --locked'.
+
+[platform."k7-quabo-qfp"."xilinx@2018.3"]
+"bd:base_mb/AXI_Stream_Switch_3_0" = { vlnv = "user.org:user:AXI_Stream_Switch_3:1.2", rev = 1 }
+"bd:base_mb/AXI_Stream_Switch_3_1" = { vlnv = "user.org:user:AXI_Stream_Switch_3:1.2", rev = 1 }
+"bd:base_mb/Bit_0_0" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_10_13" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_14_14" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_15_15" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_16_18" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_19_23" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_1_1" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_21_21" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_23_23" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_24_27" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_28_28" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_29_24" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_29_29" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_2_9" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_30_30" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_31_31" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_3_0" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/ETH_CORE_CTRL_0" = { vlnv = "user.org:user:ETH_CORE_CTRL:2.1", rev = 1 }
+"bd:base_mb/ETH_CORE_CTRL_1" = { vlnv = "user.org:user:ETH_CORE_CTRL:2.1", rev = 1 }
+"bd:base_mb/FIFO_for_AXIS_0" = { vlnv = "user.org:user:FIFO_for_AXIS:1.4", rev = 1 }
+"bd:base_mb/GPIO" = { vlnv = "xilinx.com:ip:axi_gpio:2.0", rev = 20 }
+"bd:base_mb/HighSpeed_IM_v1_0_0" = { vlnv = "user.org:user:HighSpeed_Module:4.0", rev = 1 }
+"bd:base_mb/HighSpeed_PH_v1_0_0" = { vlnv = "user.org:user:HighSpeed_Module:4.0", rev = 1 }
+"bd:base_mb/PH_BL_FIFO_0" = { vlnv = "user.org:user:PH_BL_FIFO:3.3", rev = 1 }
+"bd:base_mb/axi_ethernet_0" = { vlnv = "xilinx.com:ip:axi_ethernet:7.1", rev = 5 }
+"bd:base_mb/axi_ethernet_0_fifo" = { vlnv = "xilinx.com:ip:axi_fifo_mm_s:4.2", rev = 0 }
+"bd:base_mb/axi_ethernet_1" = { vlnv = "xilinx.com:ip:axi_ethernet:7.1", rev = 5 }
+"bd:base_mb/axi_gpio_mech" = { vlnv = "xilinx.com:ip:axi_gpio:2.0", rev = 20 }
+"bd:base_mb/axi_hwicap_0" = { vlnv = "xilinx.com:ip:axi_hwicap:3.0", rev = 22 }
+"bd:base_mb/axi_iic_0" = { vlnv = "xilinx.com:ip:axi_iic:2.0", rev = 21 }
+"bd:base_mb/axi_intc_0" = { vlnv = "xilinx.com:ip:axi_intc:4.1", rev = 12 }
+"bd:base_mb/axi_interconnect_0/xbar" = { vlnv = "xilinx.com:ip:axi_crossbar:2.1", rev = 19 }
+"bd:base_mb/axi_quad_spi_0" = { vlnv = "xilinx.com:ip:axi_quad_spi:3.2", rev = 17 }
+"bd:base_mb/axi_quad_spi_1" = { vlnv = "xilinx.com:ip:axi_quad_spi:3.2", rev = 17 }
+"bd:base_mb/axi_spi_sel" = { vlnv = "xilinx.com:ip:axi_gpio:2.0", rev = 20 }
+"bd:base_mb/axi_timebase_wdt_0" = { vlnv = "xilinx.com:ip:axi_timebase_wdt:3.0", rev = 10 }
+"bd:base_mb/axi_timer_0" = { vlnv = "xilinx.com:ip:axi_timer:2.0", rev = 20 }
+"bd:base_mb/axi_timer_1" = { vlnv = "xilinx.com:ip:axi_timer:2.0", rev = 20 }
+"bd:base_mb/axi_uartlite_0" = { vlnv = "xilinx.com:ip:axi_uartlite:2.0", rev = 22 }
+"bd:base_mb/clk_wiz_0" = { vlnv = "xilinx.com:ip:clk_wiz:6.0", rev = 2 }
+"bd:base_mb/clk_wiz_1" = { vlnv = "xilinx.com:ip:clk_wiz:6.0", rev = 2 }
+"bd:base_mb/maroc_dc_0" = { vlnv = "xilinx.com:user:maroc_dc:2.1", rev = 1 }
+"bd:base_mb/maroc_slow_control_0" = { vlnv = "xilinx.com:user:maroc_slow_control:1.0", rev = 1 }
+"bd:base_mb/mdm_1" = { vlnv = "xilinx.com:ip:mdm:3.2", rev = 15 }
+"bd:base_mb/microblaze_0" = { vlnv = "xilinx.com:ip:microblaze:11.0", rev = 0 }
+"bd:base_mb/microblaze_0_axi_periph/xbar" = { vlnv = "xilinx.com:ip:axi_crossbar:2.1", rev = 19 }
+"bd:base_mb/microblaze_0_local_memory/dlmb_bram_if_cntlr" = { vlnv = "xilinx.com:ip:lmb_bram_if_cntlr:4.0", rev = 15 }
+"bd:base_mb/microblaze_0_local_memory/dlmb_v10" = { vlnv = "xilinx.com:ip:lmb_v10:3.0", rev = 9 }
+"bd:base_mb/microblaze_0_local_memory/ilmb_bram_if_cntlr" = { vlnv = "xilinx.com:ip:lmb_bram_if_cntlr:4.0", rev = 15 }
+"bd:base_mb/microblaze_0_local_memory/ilmb_v10" = { vlnv = "xilinx.com:ip:lmb_v10:3.0", rev = 9 }
+"bd:base_mb/microblaze_0_local_memory/lmb_bram" = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2 }
+"bd:base_mb/rst_clk_wiz_1_100M" = { vlnv = "xilinx.com:ip:proc_sys_reset:5.0", rev = 13 }
+"bd:base_mb/rst_clk_wiz_1_100M_1" = { vlnv = "xilinx.com:ip:proc_sys_reset:5.0", rev = 13 }
+"bd:base_mb/wrc_board_quabo_Light_0" = { vlnv = "user.org:user:wrc_board_quabo_Light:1.8", rev = 1 }
+"bd:base_mb/xadc_wiz_0" = { vlnv = "xilinx.com:ip:xadc_wiz:3.3", rev = 6 }
+"bd:base_mb/xlconcat_0" = { vlnv = "xilinx.com:ip:xlconcat:2.1", rev = 1 }
+"bd:base_mb/xlconcat_2" = { vlnv = "xilinx.com:ip:xlconcat:2.1", rev = 1 }
+"bd:base_mb/xlconstant_0" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_1" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_10" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_11" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_12" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_13" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_14" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_2" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_3" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_4" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_5" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_6" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_7" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_8" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlconstant_9" = { vlnv = "xilinx.com:ip:xlconstant:1.1", rev = 5 }
+"bd:base_mb/xlslice_0" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/xlslice_1" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/xlslice_3" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+imfifo = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "3fc6d7239743" }
+"sub:HighSpeed_Module/dist_mem_gen_0" = { vlnv = "xilinx.com:ip:dist_mem_gen:8.0", rev = 12, config_hash = "a1013de7649b" }
+"sub:HighSpeed_Module/fifo_for_checksum" = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "03047b877801" }
+"sub:PH_BL_FIFO/bl_bram" = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "760b2627b3f6" }
+"sub:PH_BL_FIFO/ph_bram" = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "18cc6d8c3194" }
+"sub:PH_BL_FIFO/phfifo" = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "8282cb2276eb" }
+"sub:PH_BL_FIFO/remap_bram" = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "3194d9b1935a" }
+"sub:maroc_dc/FIFO_32by512" = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "221b8cb3998f" }
+"sub:maroc_dc/FIFO_64_to_32" = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "b8919dd1f54a" }
+"sub:maroc_slow_control/fifo_32by128" = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "f16509725537" }

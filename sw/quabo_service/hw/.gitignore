@@ -1,0 +1,4 @@
+# hsi unpacks the hdf here when generating the BSP
+*.bit
+*.mmi
+drivers/

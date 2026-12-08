@@ -1,0 +1,36 @@
+# wrc_board_quabo_Light: the White Rabbit PTP core for the Quabo, packaged as an IP for the
+# quabo block design (from quabo_master/ip_repo/wr-cores-Quabo; it used to be packaged by
+# hand in the Vivado GUI).
+#   rtl/wr-cores/  the wr-core tree of quabo_master as is, in the directory structure of
+#                  https://gitlab.com/ohwr/project/wr-cores (wrpc-v4.2 + quabo changes), so
+#                  that upstream changes can be compared and merged; only the files of the
+#                  old GUI packaging (component.xml, xgui/, bus definitions) were moved out
+#   interfaces/    IP-XACT bus definitions of the interfaces of the IP (sfp, uart, flash_spi);
+#                  interfaces/unused/ has the other definitions that were in the wr-core tree
+[project]
+name             = "wrc_board_quabo_Light"
+version          = "1.8"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.wrc]
+include    = "files.toml"                                      # the sources in compile order
+data_files = ["rtl/wr-cores/ram_init/wrc_phy16_sdb.bram"]      # LM32 firmware, read by g_dpram_initf
+
+[design.wrc_board_quabo_Light]
+output = "ip"
+deps   = ["wrc"]
+top    = { name = "wrc_board_quabo" }
+
+[design.wrc_board_quabo_Light.ip]
+display_name = "wrc_for_quabo_v1_8"
+description  = "wrc_for_quabo_v1_8(wr_core_v4.2)"
+
+# The HDL default of g_dpram_initf is a path on the machine of the original author; default
+# to the firmware in this project (the block design sets the cell value anyway).
+[design.wrc_board_quabo_Light.ip.parameters]
+g_dpram_initf = { default = "${project.dir}/rtl/wr-cores/ram_init/wrc_phy16_sdb.bram" }
+
+# The original IP has reset_i as a reset interface without POLARITY and no clock interfaces
+[design.wrc_board_quabo_Light.ip.ports]
+reset_i = { kind = "reset" }

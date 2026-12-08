@@ -1,0 +1,30 @@
+# PH_BL_FIFO: pulse height mode buffer (PH cache, baseline and remap RAMs, FIFO to the
+# HighSpeed module), with AXI4-Lite registers. Packaged as an IP for the quabo block design
+# (from quabo_master/ip_repo/PH_BL_FIFO_1.0).
+[project]
+name             = "PH_BL_FIFO"
+version          = "3.3"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.ph_bl_rtl]
+sources  = ["rtl/*.v"]
+requires = ["phfifo", "bl_bram", "remap_bram", "ph_bram"]   # .xci of the platform
+
+[design.PH_BL_FIFO]
+output = "ip"
+deps   = ["ph_bl_rtl"]
+top    = { name = "PH_BL_FIFO_v1_0" }
+
+[design.PH_BL_FIFO.ip]
+display_name = "PH_BL_FIFO_v3.4"               # as in the original (its version is 3.3)
+description  = "This IP core is designed for high speed PH mode"
+
+[design.PH_BL_FIFO.ip.parameters]
+C_S00_AXI_DATA_WIDTH = { default = 32, choices = [32], editable = false }
+C_S00_AXI_ADDR_WIDTH = { default = 5, editable = false }
+
+[design.PH_BL_FIFO.ip.ports]
+s00_axi_aclk    = { kind = "clock" }
+s00_axi_aresetn = { kind = "reset", polarity = "low", clock = "s00_axi_aclk" }
+"s00_axi_*"     = { clock = "s00_axi_aclk", reset = "s00_axi_aresetn" }

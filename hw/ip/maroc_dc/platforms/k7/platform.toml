@@ -1,0 +1,42 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+# The FIFOs as customized in Vivado 2018.3 for xc7k160tfbg676 (from the original IP)
+[provides.FIFO_32by512]
+xci = "ip/FIFO_32by512/FIFO_32by512.xci"
+
+[provides.FIFO_64_to_32]
+xci = "ip/FIFO_64_to_32/FIFO_64_to_32.xci"
+
+[ip_package.maroc_dc]
+vendor   = "xilinx.com"                      # xilinx.com:user:maroc_dc:2.1, as in the block design
+library  = "user"
+taxonomy = "AXI_Peripheral"
+driver   = "../../drivers/maroc_dc_v1_0"   # SDK driver of the original IP: writes XPAR_<cell>_S00_AXI_BASEADDR
+
+# The AXI4-Lite slave as in the original IP: interface S00_AXI (Vivado infers s00_axi on the
+# s00_axi_* ports; it is renamed), address block S00_AXI_reg, address exported as
+# C_S00_AXI_BASEADDR / HIGHADDR (IP parameters outside the HDL) -> XPAR_<cell>_S00_AXI_BASEADDR
+[ip_package.maroc_dc.interfaces.S00_AXI]
+type       = "aximm"
+mode       = "slave"
+memory_map = { block = "S00_AXI_reg", range = 4096, base_param = "C_S00_AXI_BASEADDR", high_param = "C_S00_AXI_HIGHADDR" }
+
+# The AXI4-Stream masters (the prefix maps the AXI4-Stream signals, not m0x_axis_aclk / aresetn)
+[ip_package.maroc_dc.interfaces.M00_AXIS]
+type  = "axis"
+mode  = "master"
+ports = "m00_axis_*"
+
+[ip_package.maroc_dc.interfaces.M01_AXIS]
+type  = "axis"
+mode  = "master"
+ports = "m01_axis_*"

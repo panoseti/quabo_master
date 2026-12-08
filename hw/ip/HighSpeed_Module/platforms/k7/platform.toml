@@ -1,0 +1,35 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+# FIFO and RAM as customized in the original IP (Vivado 2018.3, no .coe)
+[provides.fifo_for_checksum]
+xci = "ip/fifo_for_checksum/fifo_for_checksum.xci"
+
+[provides.dist_mem_gen_0]
+xci = "ip/dist_mem_gen_0/dist_mem_gen_0.xci"
+
+[ip_package.HighSpeed_Module]
+vendor   = "user.org"                        # user.org:user:HighSpeed_Module:4.0, as in the block design
+library  = "user"
+taxonomy = "/UserIP"
+
+# The original address block is reg0 (block design segment <cell>/s_axi_packetheader/reg0),
+# 4 GB, without base address parameters (Vivado inferred it).
+[ip_package.HighSpeed_Module.interfaces.s_axi_packetheader]
+type       = "aximm"
+mode       = "slave"
+ports      = "s_axi_packetheader_*"
+memory_map = { block = "reg0", range = 4294967296 }
+
+[ip_package.HighSpeed_Module.interfaces.m_axis]
+type  = "axis"
+mode  = "master"
+ports = "m_axis_*"

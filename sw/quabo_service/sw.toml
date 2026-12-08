@@ -1,0 +1,50 @@
+# quabo_service: the MicroBlaze software of the Quabo (from quabo_master/SDK/quabo_service).
+# Compiled with CMake + Ninja against the BSP in bsp/ (generated once, unmodified) plus the
+# patches in patches/. Relative paths are relative to this file.
+#
+# The BSP was generated with Vivado/SDK 2018.3 from hw/base_mb_wrapper.hdf and
+# hw/system.mss (the original SDK BSP settings):
+#   hsi -mode batch -source gen_bsp.tcl \
+#       -tclargs hw/base_mb_wrapper.hdf hw/system.mss <quabo ip_repo> bsp
+
+[sw]
+name      = "quabo_service"                  # quabo_service.elf
+processor = "microblaze_0"
+
+[app]
+sources       = ["app/*.c", "app/casper_src/*.c"]
+include_dirs  = ["app", "app/casper_include"]
+linker_script = "app/lscript.ld"
+# flags of the original SDK "Release" build
+cflags        = ["-Wall", "-O2", "-fmessage-length=0", "-ffunction-sections", "-fdata-sections"]
+ldflags       = ["-Wl,--no-relax", "-Wl,--gc-sections"]
+
+# The BGA board (PCB_REV = 1) remaps the pixels; main.c tests #ifdef REMAP_FOR_BGA.
+[app.when."vars.PCB_REV == 1"]
+defines = { REMAP_FOR_BGA = true }
+
+[compiler]
+profile   = "xilinx-microblaze"
+cpu_flags = ["-mlittle-endian", "-mcpu=v11.0", "-mxl-soft-mul", "-mxl-frequency"]
+
+[bsp]
+dir          = "bsp"
+# The patched lwIP adapter (xaxiemacif.c) includes casper_tftp.h from the application;
+# CPATH lets the BSP build find it without copying headers into the BSP.
+build        = "CPATH=${project.dir}/sw/quabo_service/app/casper_include make -C ${path.bsp}"
+include_dirs = ["microblaze_0/include"]
+lib_dirs     = ["microblaze_0/lib"]
+libs         = ["xil", "lwip4", "gcc", "c"]
+
+[bsp.components]
+lwip = "**/libsrc/lwip202*/"
+
+# quabo changes to lwIP 2.0.2 (were copied in by SDK/tftp_related/cp_shell.sh)
+[[bsp.patches]]
+file      = "patches/0001-lwip-quabo.patch"
+component = "lwip"
+
+# multicast extension of both AXI Ethernet cores (was a manual edit of xparameters.h;
+# the hardware does not set it)
+[[bsp.patches]]
+file = "patches/0002-axi-ethernet-mcast-extend.patch"

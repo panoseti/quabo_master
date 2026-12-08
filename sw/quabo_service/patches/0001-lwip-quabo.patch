@@ -1,0 +1,108 @@
+--- a/cc.h
++++ b/cc.h
+@@ -46,6 +46,8 @@
+ #include <sys/time.h>
+ #include "cpu.h"
+ 
++#define sys_now(x) ms_tmrctr()
++
+ /* As per new design of lwip-2.0.2,
+  * LWIP_NO_STDINT_H should be defined as 1 in cc.h */
+ #define LWIP_NO_STDINT_H 1
+--- a/netif.h
++++ b/netif.h
+@@ -260,16 +260,16 @@
+    *  For ethernet physical layer, this is usually ethip6_output() */
+   netif_output_ip6_fn output_ip6;
+ #endif /* LWIP_IPV6 */
+-#if LWIP_NETIF_STATUS_CALLBACK
++//#if LWIP_NETIF_STATUS_CALLBACK
+   /** This function is called when the netif state is set to up or down
+    */
+   netif_status_callback_fn status_callback;
+-#endif /* LWIP_NETIF_STATUS_CALLBACK */
+-#if LWIP_NETIF_LINK_CALLBACK
++//#endif /* LWIP_NETIF_STATUS_CALLBACK */
++//#if LWIP_NETIF_LINK_CALLBACK
+   /** This function is called when the netif link is set to up or down
+    */
+   netif_status_callback_fn link_callback;
+-#endif /* LWIP_NETIF_LINK_CALLBACK */
++//#endif /* LWIP_NETIF_LINK_CALLBACK */
+ #if LWIP_NETIF_REMOVE_CALLBACK
+   /** This function is called when the netif has been removed */
+   netif_status_callback_fn remove_callback;
+--- a/opt.h
++++ b/opt.h
+@@ -1410,7 +1410,7 @@
+  * changes its up/down status (i.e., due to DHCP IP acquisition)
+  */
+ #if !defined LWIP_NETIF_STATUS_CALLBACK || defined __DOXYGEN__
+-#define LWIP_NETIF_STATUS_CALLBACK      0
++#define LWIP_NETIF_STATUS_CALLBACK      1
+ #endif
+ 
+ /**
+--- a/xaxiemacif.c
++++ b/xaxiemacif.c
+@@ -60,6 +60,8 @@
+ #if LWIP_IPV6
+ #include "lwip/ethip6.h"
+ #endif
++
++#include "casper_tftp.h"
+ 
+ /* Define those to better describe your network interface. */
+ #define IFNAME0 't'
+@@ -648,6 +650,32 @@
+ }
+ #endif
+ 
++
++static
++void
++casper_netif_status_callback(struct netif *netif)
++{
++  err_t rc;
++
++#ifdef VERBOSE_ETH_IMPL
++  xil_printf("casper_netif_status_callback()\r\n");
++#endif // VERBOSE_ETH_IMPL
++  xil_printf("IP %08X  NM %08X  GW %08X\r\n",
++      mb_swapb(netif->ip_addr.addr),
++      mb_swapb(netif->netmask.addr),
++      mb_swapb(netif->gw.addr));
++
++  if(netif->ip_addr.addr != 0) {
++    if((rc = casper_tftp_init()) != ERR_OK) {
++      xil_printf("TAPCP server startup failed (%d)\r\n", rc);
++    } else {
++      xil_printf("TAPCP server ready\r\n");
++    }
++  }
++#ifdef VERBOSE_ETH_IMPL
++  else print("no ip address, NOT starting TAPCP\r\n");
++#endif // VERBOSE_ETH_IMPL
++}
+ /*
+  * xaxiemacif_init():
+  *
+@@ -680,6 +708,8 @@
+ 	netif->name[1] = IFNAME1;
+ 	netif->output = xaxiemacif_output;
+ 	netif->linkoutput = low_level_output;
++	// Add status callback
++	netif->status_callback = casper_netif_status_callback;
+ #if LWIP_IPV6
+ 	netif->output_ip6 = ethip6_output;
+ #endif
+--- a/xaxiemacif_hw.c
++++ b/xaxiemacif_hw.c
+@@ -69,6 +69,7 @@
+ 	options |= XAE_RECEIVER_ENABLE_OPTION;
+ 	options |= XAE_FCS_STRIP_OPTION;
+ 	options |= XAE_MULTICAST_OPTION;
++	options |= XAE_EXT_MULTICAST_OPTION;
+ 	XAxiEthernet_SetOptions(xaxiemacp, options);
+ 	XAxiEthernet_ClearOptions(xaxiemacp, ~options);
+ 

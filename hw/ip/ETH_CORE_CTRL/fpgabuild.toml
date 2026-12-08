@@ -1,0 +1,27 @@
+# ETH_CORE_CTRL: AXI4-Stream glue in front of an AXI Ethernet core (TX control and data streams).
+# Packaged as an IP for the quabo block design (from quabo_master/ip_repo/Eth_Core_Ctrl/Eth_Core_Ctrl.srcs/component.xml).
+[project]
+name             = "ETH_CORE_CTRL"
+version          = "2.1"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.rtl]
+sources = ["rtl/*.v"]
+
+[design.ETH_CORE_CTRL]
+output = "ip"
+deps   = ["rtl"]
+top    = { name = "ETH_CORE_CTRL" }
+
+[design.ETH_CORE_CTRL.ip]
+display_name = "ETH_CORE_CTRL_v2_1"
+description  = "ETH_CORE_CTRL_v2_1"
+
+# All streams are on clk / rst (the original IP gives rst no POLARITY)
+[design.ETH_CORE_CTRL.ip.ports]
+clk = { kind = "clock" }
+rst = { kind = "reset", clock = "clk" }
+"m_axis_txc_*" = { clock = "clk", reset = "rst" }
+"m_axis_txd_*" = { clock = "clk", reset = "rst" }
+"s_axis_txd_*" = { clock = "clk", reset = "rst" }

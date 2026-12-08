@@ -1,0 +1,21 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+[ip_package.ETH_CORE_CTRL]
+vendor   = "user.org"                        # user.org:user:ETH_CORE_CTRL:2.1, as in the block design
+library  = "user"
+taxonomy = "/UserIP"
+
+# Bus interfaces as in the original IP (the block design connects to them by name)
+[ip_package.ETH_CORE_CTRL.interfaces]
+m_axis_txc = { type = "axis", mode = "master", ports = "m_axis_txc_*" }
+m_axis_txd = { type = "axis", mode = "master", ports = "m_axis_txd_*" }
+s_axis_txd = { type = "axis", mode = "slave", ports = "s_axis_txd_*" }

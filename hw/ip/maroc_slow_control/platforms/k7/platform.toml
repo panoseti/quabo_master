@@ -1,0 +1,47 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+# The FIFO of the original IP. Its .xci was made with Vivado 2017.4 for xc7k160tffg676 and is
+# locked in 2018.3 / fbg676, so it is written as the settings that differ from the defaults
+# (read from the .xci with xci2toml.tcl).
+[provides.fifo_32by128]
+ip      = "xilinx:fifo_generator"
+version = "13.2"
+[provides.fifo_32by128.config]
+Data_Count_Width            = 7
+Full_Threshold_Assert_Value = 126
+Full_Threshold_Negate_Value = 125
+Input_Data_Width            = 32
+Input_Depth                 = 128
+Output_Data_Width           = 32
+Output_Depth                = 128
+Read_Data_Count_Width       = 7
+Write_Data_Count_Width      = 7
+
+[ip_package.maroc_slow_control]
+vendor   = "xilinx.com"                      # xilinx.com:user:maroc_slow_control:1.0, as in the block design
+library  = "user"
+taxonomy = "AXI_Peripheral"
+driver   = "../../drivers/maroc_slow_control_v1_0"   # SDK driver of the original IP: writes XPAR_<cell>_S00_AXI_BASEADDR
+
+# The AXI4-Lite slave as in the original IP: interface S00_AXI (Vivado infers s00_axi on the
+# s00_axi_* ports; it is renamed), address block S00_AXI_reg, address exported as
+# C_S00_AXI_BASEADDR / HIGHADDR (IP parameters outside the HDL) -> XPAR_<cell>_S00_AXI_BASEADDR
+[ip_package.maroc_slow_control.interfaces.S00_AXI]
+type       = "aximm"
+mode       = "slave"
+memory_map = { block = "S00_AXI_reg", range = 4096, base_param = "C_S00_AXI_BASEADDR", high_param = "C_S00_AXI_HIGHADDR" }
+
+# SC_CLK (4 bits, an output) is a clock master interface in the original IP
+[ip_package.maroc_slow_control.interfaces.SC_CLK]
+type  = "clock"
+mode  = "master"
+ports = { CLK = "SC_CLK" }

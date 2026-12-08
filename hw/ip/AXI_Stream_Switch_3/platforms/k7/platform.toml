@@ -1,0 +1,23 @@
+# The IP for Xilinx 7 series (the Quabo uses a Kintex-7).
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+families = ["kintex7"]
+ooc_part = "xc7k160tfbg676-1"
+
+[ip_package.AXI_Stream_Switch_3]
+vendor   = "user.org"                        # user.org:user:AXI_Stream_Switch_3:1.2, as in the block design
+library  = "user"
+taxonomy = "AXI_Peripheral"
+
+# Interface names as in the original IP (the block design connects to them by name);
+# Vivado would infer s0_axis ... m_axis.
+[ip_package.AXI_Stream_Switch_3.interfaces]
+S0_AXIS = { type = "axis", mode = "slave",  ports = "s0_axis_*" }
+S1_AXIS = { type = "axis", mode = "slave",  ports = "s1_axis_*" }
+S2_AXIS = { type = "axis", mode = "slave",  ports = "s2_axis_*" }
+M0_AXIS = { type = "axis", mode = "master", ports = "m_axis_*" }
