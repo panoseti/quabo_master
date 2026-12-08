@@ -20,13 +20,24 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module pps_cleaner(
+module pps_cleaner #(
+    // 200 MHz cycles per second, and the output pulse width (20 ms); smaller values only
+    // for simulation
+    parameter integer PERIOD = 200000000,
+    parameter integer PULSE  = 4000000,
+    // pps_out rises LEAD clk_200m cycles (5 ns each) before the clk_200m edge that samples
+    // the next pps_in (pps_d0). 10 = 50 ns: with the PPS within +-24 ns of a 10 MHz edge
+    // (PPS receiver +-4 ns, 10 MHz receiver +-20 ns), pps_out stays 25..70 ns before that
+    // 10 MHz edge, so the WR core samples it on that edge, far from both neighbours.
+    parameter integer LEAD   = 10
+    )(
     input clk_10m_in,
     input pps_in,
+    input hold,             // 1: hold the alignment in reset (pps_out = 0); asynchronous
     output clk_10m_out,
     output pps_out
     );
- 
+
  wire clk_200m;
  wire clk_fb;
  wire mmcm_locked;
@@ -103,6 +114,13 @@ end
 wire sys_rst;
 assign sys_rst = rst_sync_reg[3];
 
+// hold comes from the AXI GPIO (100 MHz): synchronize it to clk_200m
+(* ASYNC_REG = "TRUE" *) reg [1:0] hold_sync = 2'b00;
+always @(posedge clk_200m_bufg) hold_sync <= {hold_sync[0], hold};
+
+// reset of the alignment (pps_enable, cnt, output): MMCM not locked, or held by software.
+// After hold is released, the next rising edge of pps_in aligns the output again.
+wire align_rst = sys_rst | hold_sync[1];
 
 
 // capture the pps rising edge
@@ -125,11 +143,11 @@ begin
 end  
 assign pps_r = pps_d1 & (~pps_d2) & ~sys_rst;
 
-// gen pps enable 
+// gen pps enable
 reg pps_enable = 0;
 always @(posedge clk_200m_bufg)
 begin
-    if(sys_rst)
+    if(align_rst)
         pps_enable <= 0;
     else if(pps_r)
         pps_enable <= 1;
@@ -141,9 +159,9 @@ end
 reg [27:0] cnt = 0;
 always @(posedge clk_200m_bufg)
 begin
-    if(sys_rst)
+    if(align_rst)
         cnt <= 0;
-    else if(cnt >= 199999999)
+    else if(cnt >= PERIOD - 1)
         cnt <= 0;
     else if(pps_enable)
         cnt <= cnt + 1;
@@ -152,8 +170,32 @@ begin
 end
 
 // pulse width is 20ms
-// make the phase offset between the internal 1pps and 10MHz the same as the input 
-assign pps_out = (cnt <= 4000000) || (cnt >= 199999996);
+// The output leads the input by LEAD cycles (see LEAD). The 3 in OUT_START is the pipeline
+// from the sampling edge to the output: cnt = n - 2 after the n-th edge counted from the
+// edge that samples pps_in (pps_d0, pps_d1/pps_r, pps_enable), plus 1 for the output register.
+// (The former combinational output, cnt >= 199999996, was LEAD = 2 without that register.)
+// The output is registered (no glitches). It stays 0 until aligned, and starts with the
+// first full pulse (the partial pulse right after the aligning edge is not output), so
+// every edge WR sees has the aligned phase.
+localparam integer OUT_START = PERIOD - 3 - LEAD;          // 199999987 for LEAD = 10
+localparam integer OUT_END   = PULSE - 1 - (LEAD - 2);     // 20 ms pulse, as before
+reg out_started = 1'b0;                      // first OUT_START reached since alignment
+reg pps_out_r   = 1'b0;
+always @(posedge clk_200m_bufg)
+begin
+    if(align_rst)
+        begin
+            out_started <= 1'b0;
+            pps_out_r   <= 1'b0;
+        end
+    else
+        begin
+            if(pps_enable && cnt >= OUT_START)
+                out_started <= 1'b1;
+            pps_out_r <= pps_enable && ((cnt >= OUT_START) || (out_started && cnt <= OUT_END));
+        end
+end
+assign pps_out = pps_out_r;
 
 // 10MHz output is the input
 assign clk_10m_out = clk_10m_in;
