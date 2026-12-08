@@ -1,7 +1,7 @@
 //Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2018.3 (lin64) Build 2405991 Thu Dec  6 23:36:41 MST 2018
-//Date        : Sun Mar 15 21:03:13 2026
+//Date        : Wed Nov 18 13:23:19 2026
 //Host        : acme1 running 64-bit Ubuntu 16.04.2 LTS
 //Command     : generate_target base_mb.bd
 //Design      : base_mb
@@ -9,7 +9,7 @@
 //--------------------------------------------------------------------------------
 `timescale 1 ps / 1 ps
 
-(* CORE_GENERATION_INFO = "base_mb,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=base_mb,x_ipVersion=1.00.a,x_ipLanguage=VERILOG,numBlks=127,numReposBlks=98,numNonXlnxBlks=9,numHierBlks=29,maxHierDepth=1,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=23,numPkgbdBlks=0,bdsource=USER,da_aeth_cnt=2,da_axi4_cnt=29,da_board_cnt=6,da_clkrst_cnt=3,da_mb_cnt=1,synth_mode=Global}" *) (* HW_HANDOFF = "base_mb.hwdef" *) 
+(* CORE_GENERATION_INFO = "base_mb,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=base_mb,x_ipVersion=1.00.a,x_ipLanguage=VERILOG,numBlks=130,numReposBlks=101,numNonXlnxBlks=9,numHierBlks=29,maxHierDepth=1,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=24,numPkgbdBlks=0,bdsource=USER,da_aeth_cnt=2,da_axi4_cnt=29,da_board_cnt=6,da_clkrst_cnt=3,da_mb_cnt=1,synth_mode=Global}" *) (* HW_HANDOFF = "base_mb.hwdef" *) 
 module base_mb
    (ADC_DIN_N,
     ADC_DIN_P,
@@ -127,7 +127,7 @@ module base_mb
   input [3:0]SC_DIN;
   output [3:0]SC_DOUT;
   output [3:0]SC_RSTb;
-  input SMA_J1;
+  inout SMA_J1;
   output SPI_CK;
   output [3:0]SPI_SS;
   output adc_clk_out;
@@ -218,6 +218,7 @@ module base_mb
   wire [5:0]Bit_29_24_Dout;
   wire [0:0]Bit_29_29_Dout;
   wire [0:0]Bit_30_30_Dout;
+  wire [0:0]Bit_31_31_Dout;
   wire [3:0]Bit_3_0_Dout;
   wire [31:0]ETH_CORE_CTRL_0_m_axis_txc_TDATA;
   wire [3:0]ETH_CORE_CTRL_0_m_axis_txc_TKEEP;
@@ -277,12 +278,14 @@ module base_mb
   wire Net6;
   wire [9:0]Net7;
   wire Net8;
+  wire Net9;
   wire OBUFDS_FOR_CLK_0_O;
   wire OBUFDS_FOR_CLK_0_OB;
   wire [31:0]PH_BL_FIFO_0_ph_elapsed_time1;
   wire [31:0]PH_BL_FIFO_0_rdata_to_user;
   wire PH_BL_FIFO_0_ready_to_read;
   wire PPS_IO_0_pps_inside_out;
+  wire PPS_IO_1_pps_inside_out;
   wire [3:0]SC_DIN_0_1;
   wire SPI_MUX_1_spi_ck;
   wire SPI_MUX_1_spi_mosi;
@@ -878,7 +881,6 @@ module base_mb
   wire pinout_three_state_0_d_io;
   wire pps_cleaner_0_clk_10m_out;
   wire pps_cleaner_0_pps_out;
-  wire pps_i_0_1;
   wire [0:0]rst_clk_wiz_1_100M_1_peripheral_aresetn;
   wire [0:0]rst_clk_wiz_1_100M_bus_struct_reset;
   wire [0:0]rst_clk_wiz_1_100M_interconnect_aresetn;
@@ -916,6 +918,7 @@ module base_mb
   wire [3:0]xlconstant_11_dout;
   wire [31:0]xlconstant_12_dout;
   wire [28:0]xlconstant_13_dout;
+  wire [0:0]xlconstant_14_dout;
   wire [0:0]xlconstant_1_dout;
   wire [0:0]xlconstant_2_dout;
   wire [0:0]xlconstant_3_dout;
@@ -999,7 +1002,6 @@ module base_mb
   assign or_trig3_0_1 = or_trig3_0[1:0];
   assign pll20dac_cs_n_o_0 = wrc_board_quabo_Light_0_pll20dac_cs_n_o;
   assign pll25dac_cs_n_o_0 = wrc_board_quabo_Light_0_pll25dac_cs_n_o;
-  assign pps_i_0_1 = SMA_J1;
   assign rx_0_1 = J3pin5;
   assign sd0_sc = StepDrive_ShutterCtr_0_sd0_sc;
   assign sd2_spare = StepDrive_ShutterCtr_0_sd2_spare;
@@ -1110,6 +1112,9 @@ module base_mb
   base_mb_Bit_10_13_0 Bit_30_30
        (.Din(axi_gpio_0_gpio_io_o),
         .Dout(Bit_30_30_Dout));
+  base_mb_Bit_16_18_1 Bit_31_31
+       (.Din(axi_gpio_0_gpio_io_o),
+        .Dout(Bit_31_31_Dout));
   base_mb_Bit_0_15_0 Bit_3_0
        (.Din(axi_gpio_0_gpio_io_o1),
         .Dout(Bit_3_0_Dout));
@@ -1312,6 +1317,14 @@ module base_mb
         .pps_inside_in(delay_0_dout),
         .pps_inside_out(PPS_IO_0_pps_inside_out),
         .pps_sw_in(Bit_30_30_Dout),
+        .rst(rst_clk_wiz_1_100M_peripheral_aresetn));
+  base_mb_PPS_IO_0_1 PPS_IO_1
+       (.io_ctrl0(Bit_31_31_Dout),
+        .io_ctrl1(xlconstant_14_dout),
+        .pps_inout(SMA_J1),
+        .pps_inside_in(delay_0_dout),
+        .pps_inside_out(PPS_IO_1_pps_inside_out),
+        .pps_sw_in(xlconstant_14_dout),
         .rst(rst_clk_wiz_1_100M_peripheral_aresetn));
   base_mb_SPI_MUX_1_0 SPI_MUX_1
        (.sel(xlslice_5_Dout),
@@ -2556,7 +2569,7 @@ module base_mb
   base_mb_pps_cleaner_0_0 pps_cleaner_0
        (.clk_10m_in(IBUFDS_FOR_CLK_1_O),
         .clk_10m_out(pps_cleaner_0_clk_10m_out),
-        .pps_in(pps_i_0_1),
+        .pps_in(PPS_IO_1_pps_inside_out),
         .pps_out(pps_cleaner_0_pps_out));
   base_mb_rst_clk_wiz_1_100M_0 rst_clk_wiz_1_100M
        (.aux_reset_in(axi_timebase_wdt_0_wdt_reset),
@@ -2674,6 +2687,8 @@ module base_mb
        (.dout(xlconstant_12_dout));
   base_mb_xlconstant_13_0 xlconstant_13
        (.dout(xlconstant_13_dout));
+  base_mb_xlconstant_14_0 xlconstant_14
+       (.dout(xlconstant_14_dout));
   base_mb_xlconstant_2_0 xlconstant_2
        (.dout(xlconstant_2_dout));
   base_mb_xlconstant_2_1 xlconstant_3

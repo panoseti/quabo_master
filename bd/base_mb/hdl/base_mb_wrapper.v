@@ -1,7 +1,7 @@
 //Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2018.3 (lin64) Build 2405991 Thu Dec  6 23:36:41 MST 2018
-//Date        : Sun Mar 15 21:03:14 2026
+//Date        : Wed Nov 18 13:23:19 2026
 //Host        : acme1 running 64-bit Ubuntu 16.04.2 LTS
 //Command     : generate_target base_mb_wrapper.bd
 //Design      : base_mb_wrapper
@@ -122,7 +122,7 @@ module base_mb_wrapper
   input [3:0]SC_DIN;
   output [3:0]SC_DOUT;
   output [3:0]SC_RSTb;
-  input SMA_J1;
+  inout SMA_J1;
   output SPI_CK;
   output [3:0]SPI_SS;
   output adc_clk_out;

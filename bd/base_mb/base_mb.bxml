@@ -2,10 +2,10 @@
 <Root MajorVersion="0" MinorVersion="36">
   <CompositeFile CompositeFileTopName="base_mb" CanBeSetAsTop="true" CanDisplayChildGraph="true">
     <Description>Composite Fileset</Description>
-    <Generation Name="SYNTHESIS" State="GENERATED" Timestamp="1773633796"/>
-    <Generation Name="IMPLEMENTATION" State="GENERATED" Timestamp="1773633796"/>
-    <Generation Name="SIMULATION" State="GENERATED" Timestamp="1773633796"/>
-    <Generation Name="HW_HANDOFF" State="GENERATED" Timestamp="1773633796"/>
+    <Generation Name="SYNTHESIS" State="GENERATED" Timestamp="1795037002"/>
+    <Generation Name="IMPLEMENTATION" State="GENERATED" Timestamp="1795037002"/>
+    <Generation Name="SIMULATION" State="GENERATED" Timestamp="1795037002"/>
+    <Generation Name="HW_HANDOFF" State="GENERATED" Timestamp="1795037002"/>
     <FileCollection Name="SOURCES" Type="SOURCES">
       <File Name="ip/base_mb_microblaze_0_0/base_mb_microblaze_0_0.xci" Type="IP">
         <Instance HierarchyPath="microblaze_0"/>
@@ -812,6 +812,30 @@
       </File>
       <File Name="ip/base_mb_pps_cleaner_0_0/base_mb_pps_cleaner_0_0.xci" Type="IP">
         <Instance HierarchyPath="pps_cleaner_0"/>
+        <Properties IsEditable="false" IsVisible="true" Timestamp="0" IsTrackable="true" IsStatusTracked="true"/>
+        <Library Name="xil_defaultlib"/>
+        <UsedIn Val="SYNTHESIS"/>
+        <UsedIn Val="IMPLEMENTATION"/>
+        <UsedIn Val="SIMULATION"/>
+      </File>
+      <File Name="ip/base_mb_Bit_16_18_1/base_mb_Bit_16_18_1.xci" Type="IP">
+        <Instance HierarchyPath="Bit_31_31"/>
+        <Properties IsEditable="false" IsVisible="true" Timestamp="0" IsTrackable="true" IsStatusTracked="true"/>
+        <Library Name="xil_defaultlib"/>
+        <UsedIn Val="SYNTHESIS"/>
+        <UsedIn Val="IMPLEMENTATION"/>
+        <UsedIn Val="SIMULATION"/>
+      </File>
+      <File Name="ip/base_mb_PPS_IO_0_1/base_mb_PPS_IO_0_1.xci" Type="IP">
+        <Instance HierarchyPath="PPS_IO_1"/>
+        <Properties IsEditable="false" IsVisible="true" Timestamp="0" IsTrackable="true" IsStatusTracked="true"/>
+        <Library Name="xil_defaultlib"/>
+        <UsedIn Val="SYNTHESIS"/>
+        <UsedIn Val="IMPLEMENTATION"/>
+        <UsedIn Val="SIMULATION"/>
+      </File>
+      <File Name="ip/base_mb_xlconstant_14_0/base_mb_xlconstant_14_0.xci" Type="IP">
+        <Instance HierarchyPath="xlconstant_14"/>
         <Properties IsEditable="false" IsVisible="true" Timestamp="0" IsTrackable="true" IsStatusTracked="true"/>
         <Library Name="xil_defaultlib"/>
         <UsedIn Val="SYNTHESIS"/>

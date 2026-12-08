@@ -40,7 +40,7 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 # The design that will be created by this Tcl script contains the following 
 # module references:
-# IBUFDS_FOR_CLK, IBUFDS_FOR_CLK, IM_FIFO, OBUFDS_FOR_CLK, PPS_IO, SPI_MUX, SPI_STARTUP, SPI_access, StepDrive_ShutterCtrl_Sel, TAI_IO, delay, dsync, elapsed_time_gen, ext_trig, firmware_ID_ROM, flash_control, in_buf_ds_1bit, in_buf_ds_4bit, in_buf_ds_1bit, pinout_three_state, pps_cleaner, step_drive, stim_gen
+# IBUFDS_FOR_CLK, IBUFDS_FOR_CLK, IM_FIFO, OBUFDS_FOR_CLK, PPS_IO, PPS_IO, SPI_MUX, SPI_STARTUP, SPI_access, StepDrive_ShutterCtrl_Sel, TAI_IO, delay, dsync, elapsed_time_gen, ext_trig, firmware_ID_ROM, flash_control, in_buf_ds_1bit, in_buf_ds_4bit, in_buf_ds_1bit, pinout_three_state, pps_cleaner, step_drive, stim_gen
 
 # Please add the sources of those modules before sourcing this Tcl script.
 
@@ -283,7 +283,7 @@ proc create_root_design { parentCell } {
   set SC_DIN [ create_bd_port -dir I -from 3 -to 0 SC_DIN ]
   set SC_DOUT [ create_bd_port -dir O -from 3 -to 0 SC_DOUT ]
   set SC_RSTb [ create_bd_port -dir O -from 3 -to 0 SC_RSTb ]
-  set SMA_J1 [ create_bd_port -dir I SMA_J1 ]
+  set SMA_J1 [ create_bd_port -dir IO SMA_J1 ]
   set SPI_CK [ create_bd_port -dir O SPI_CK ]
   set SPI_SS [ create_bd_port -dir O -from 3 -to 0 SPI_SS ]
   set adc_clk_out [ create_bd_port -dir O adc_clk_out ]
@@ -478,6 +478,15 @@ proc create_root_design { parentCell } {
    CONFIG.DOUT_WIDTH {1} \
  ] $Bit_30_30
 
+  # Create instance: Bit_31_31, and set properties
+  set Bit_31_31 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 Bit_31_31 ]
+  set_property -dict [ list \
+   CONFIG.DIN_FROM {31} \
+   CONFIG.DIN_TO {31} \
+   CONFIG.DIN_WIDTH {32} \
+   CONFIG.DOUT_WIDTH {1} \
+ ] $Bit_31_31
+
   # Create instance: Bit_3_0, and set properties
   set Bit_3_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 Bit_3_0 ]
   set_property -dict [ list \
@@ -572,6 +581,17 @@ proc create_root_design { parentCell } {
      catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    } elseif { $PPS_IO_0 eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   }
+  
+  # Create instance: PPS_IO_1, and set properties
+  set block_name PPS_IO
+  set block_cell_name PPS_IO_1
+  if { [catch {set PPS_IO_1 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   } elseif { $PPS_IO_1 eq "" } {
      catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
@@ -1294,6 +1314,12 @@ proc create_root_design { parentCell } {
    CONFIG.CONST_WIDTH {29} \
  ] $xlconstant_13
 
+  # Create instance: xlconstant_14, and set properties
+  set xlconstant_14 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 xlconstant_14 ]
+  set_property -dict [ list \
+   CONFIG.CONST_VAL {0} \
+ ] $xlconstant_14
+
   # Create instance: xlslice_0, and set properties
   set xlslice_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 xlslice_0 ]
   set_property -dict [ list \
@@ -1379,6 +1405,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net Bit_29_24_Dout [get_bd_pins Bit_29_24/Dout] [get_bd_pins firmware_ID_ROM_0/addr]
   connect_bd_net -net Bit_29_29_Dout [get_bd_ports LED_FLASHER_SEL] [get_bd_pins Bit_29_29/Dout]
   connect_bd_net -net Bit_30_30_Dout [get_bd_pins Bit_30_30/Dout] [get_bd_pins PPS_IO_0/pps_sw_in]
+  connect_bd_net -net Bit_31_31_Dout [get_bd_pins Bit_31_31/Dout] [get_bd_pins PPS_IO_1/io_ctrl0]
   connect_bd_net -net Bit_3_0_Dout [get_bd_pins Bit_3_0/Dout] [get_bd_pins step_drive_0/drive_in]
   connect_bd_net -net ETH_CORE_CTRL_1_m_axis_txd_tdata [get_bd_pins ETH_CORE_CTRL_1/m_axis_txd_tdata] [get_bd_pins axi_ethernet_0/s_axis_txd_tdata]
   connect_bd_net -net ETH_CORE_CTRL_1_m_axis_txd_tkeep [get_bd_pins ETH_CORE_CTRL_1/m_axis_txd_tkeep] [get_bd_pins axi_ethernet_0/s_axis_txd_tkeep]
@@ -1408,12 +1435,14 @@ proc create_root_design { parentCell } {
   connect_bd_net -net Net6 [get_bd_ports sd3_lss] [get_bd_pins StepDrive_ShutterCtr_0/sd3_lss]
   connect_bd_net -net Net7 [get_bd_ports tai_inout] [get_bd_pins TAI_IO_0/tai_inout]
   connect_bd_net -net Net8 [get_bd_ports ext_trig_io_0] [get_bd_pins ext_trig_0/ext_trig_io]
+  connect_bd_net -net Net9 [get_bd_ports SMA_J1] [get_bd_pins PPS_IO_1/pps_inout]
   connect_bd_net -net OBUFDS_FOR_CLK_0_O [get_bd_ports sysclkout_p] [get_bd_pins OBUFDS_FOR_CLK_0/O]
   connect_bd_net -net OBUFDS_FOR_CLK_0_OB [get_bd_ports sysclkout_n] [get_bd_pins OBUFDS_FOR_CLK_0/OB]
   connect_bd_net -net PH_BL_FIFO_0_ph_elapsed_time1 [get_bd_pins HighSpeed_PH_v1_0_0/ph_elapsed_time] [get_bd_pins PH_BL_FIFO_0/ph_elapsed_time]
   connect_bd_net -net PH_BL_FIFO_0_rdata_to_user [get_bd_pins HighSpeed_PH_v1_0_0/rdata_to_user] [get_bd_pins PH_BL_FIFO_0/rdata_to_user]
   connect_bd_net -net PH_BL_FIFO_0_ready_to_read [get_bd_pins HighSpeed_PH_v1_0_0/ready_to_read] [get_bd_pins PH_BL_FIFO_0/ready_to_read]
   connect_bd_net -net PPS_IO_0_pps_inside_out [get_bd_pins PPS_IO_0/pps_inside_out] [get_bd_pins dsync_0/din] [get_bd_pins elapsed_time_gen_0/one_pps]
+  connect_bd_net -net PPS_IO_1_pps_inside_out [get_bd_pins PPS_IO_1/pps_inside_out] [get_bd_pins pps_cleaner_0/pps_in]
   connect_bd_net -net SC_DIN_0_1 [get_bd_ports SC_DIN] [get_bd_pins maroc_slow_control_0/SC_DIN]
   connect_bd_net -net SPI_MUX_1_spi_ck [get_bd_ports SPI_CK] [get_bd_pins SPI_MUX_1/spi_ck]
   connect_bd_net -net SPI_MUX_1_spi_mosi [get_bd_ports MOSI] [get_bd_pins SPI_MUX_1/spi_mosi]
@@ -1450,7 +1479,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net axi_ethernet_0_s_axis_txd_tready [get_bd_pins ETH_CORE_CTRL_1/m_axis_txd_tready] [get_bd_pins axi_ethernet_0/s_axis_txd_tready]
   connect_bd_net -net axi_ethernet_0_userclk2_out [get_bd_pins axi_ethernet_0/userclk2_out] [get_bd_pins axi_ethernet_1/userclk2]
   connect_bd_net -net axi_ethernet_0_userclk_out [get_bd_pins axi_ethernet_0/userclk_out] [get_bd_pins axi_ethernet_1/userclk]
-  connect_bd_net -net axi_gpio_0_gpio_io_o [get_bd_pins Bit_0_0/Din] [get_bd_pins Bit_10_13/Din] [get_bd_pins Bit_14_14/Din] [get_bd_pins Bit_15_15/Din] [get_bd_pins Bit_16_18/Din] [get_bd_pins Bit_19_23/Din] [get_bd_pins Bit_1_1/Din] [get_bd_pins Bit_24_27/Din] [get_bd_pins Bit_28_28/Din] [get_bd_pins Bit_29_29/Din] [get_bd_pins Bit_2_9/Din] [get_bd_pins Bit_30_30/Din] [get_bd_pins GPIO/gpio_io_o]
+  connect_bd_net -net axi_gpio_0_gpio_io_o [get_bd_pins Bit_0_0/Din] [get_bd_pins Bit_10_13/Din] [get_bd_pins Bit_14_14/Din] [get_bd_pins Bit_15_15/Din] [get_bd_pins Bit_16_18/Din] [get_bd_pins Bit_19_23/Din] [get_bd_pins Bit_1_1/Din] [get_bd_pins Bit_24_27/Din] [get_bd_pins Bit_28_28/Din] [get_bd_pins Bit_29_29/Din] [get_bd_pins Bit_2_9/Din] [get_bd_pins Bit_30_30/Din] [get_bd_pins Bit_31_31/Din] [get_bd_pins GPIO/gpio_io_o]
   connect_bd_net -net axi_gpio_0_gpio_io_o1 [get_bd_pins Bit_21_21/Din] [get_bd_pins Bit_23_23/Din] [get_bd_pins Bit_29_24/Din] [get_bd_pins Bit_3_0/Din] [get_bd_pins axi_gpio_mech/gpio_io_o]
   connect_bd_net -net axi_gpio_0_gpio_io_o2 [get_bd_pins SPI_STARTUP_0/spi_sel] [get_bd_pins axi_spi_sel/gpio_io_o]
   connect_bd_net -net axi_hwicap_0_ip2intc_irpt [get_bd_pins axi_hwicap_0/ip2intc_irpt] [get_bd_pins xlconcat_0/In7]
@@ -1477,7 +1506,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net clk_wiz_1_clk_out2 [get_bd_pins axi_ethernet_0/ref_clk] [get_bd_pins axi_ethernet_1/ref_clk] [get_bd_pins clk_wiz_1/clk_200] [get_bd_pins maroc_dc_0/hs_clk] [get_bd_pins maroc_dc_0/ref_clk]
   connect_bd_net -net clk_wiz_1_clk_out3 [get_bd_pins axi_quad_spi_0/ext_spi_clk] [get_bd_pins clk_wiz_1/clk_10] [get_bd_pins rst_clk_wiz_1_100M/slowest_sync_clk]
   connect_bd_net -net clk_wiz_1_locked [get_bd_pins clk_wiz_1/locked] [get_bd_pins rst_clk_wiz_1_100M/dcm_locked] [get_bd_pins rst_clk_wiz_1_100M_1/dcm_locked]
-  connect_bd_net -net delay_0_dout [get_bd_pins PPS_IO_0/pps_inside_in] [get_bd_pins delay_0/dout]
+  connect_bd_net -net delay_0_dout [get_bd_pins PPS_IO_0/pps_inside_in] [get_bd_pins PPS_IO_1/pps_inside_in] [get_bd_pins delay_0/dout]
   connect_bd_net -net dsync_0_dout [get_bd_pins dsync_0/dout] [get_bd_pins flash_control_0/one_pps] [get_bd_pins maroc_dc_0/one_pps]
   connect_bd_net -net elapsed_time_gen_0_elapsed_time0 [get_bd_pins HighSpeed_IM_v1_0_0/im_elapsed_time] [get_bd_pins elapsed_time_gen_0/elapsed_time0] [get_bd_pins maroc_dc_0/elapsed_time_0]
   connect_bd_net -net elapsed_time_gen_0_elapsed_time1 [get_bd_pins elapsed_time_gen_0/elapsed_time1] [get_bd_pins maroc_dc_0/elapsed_time_1]
@@ -1522,12 +1551,11 @@ proc create_root_design { parentCell } {
   connect_bd_net -net pinout_three_state_0_d_io [get_bd_ports focus_limits_on] [get_bd_pins pinout_three_state_0/d_io]
   connect_bd_net -net pps_cleaner_0_clk_10m_out [get_bd_pins pps_cleaner_0/clk_10m_out] [get_bd_pins wrc_board_quabo_Light_0/clk_ext_10m]
   connect_bd_net -net pps_cleaner_0_pps_out [get_bd_pins pps_cleaner_0/pps_out] [get_bd_pins wrc_board_quabo_Light_0/pps_i]
-  connect_bd_net -net pps_i_0_1 [get_bd_ports SMA_J1] [get_bd_pins pps_cleaner_0/pps_in]
   connect_bd_net -net rst_clk_wiz_1_100M_1_peripheral_aresetn [get_bd_pins GPIO/s_axi_aresetn] [get_bd_pins HighSpeed_IM_v1_0_0/aresetn] [get_bd_pins HighSpeed_PH_v1_0_0/aresetn] [get_bd_pins IM_FIFO_0/rst] [get_bd_pins PH_BL_FIFO_0/s00_axi_aresetn] [get_bd_pins axi_gpio_mech/s_axi_aresetn] [get_bd_pins axi_timebase_wdt_0/s_axi_aresetn] [get_bd_pins microblaze_0_axi_periph/M09_ARESETN] [get_bd_pins microblaze_0_axi_periph/M10_ARESETN] [get_bd_pins microblaze_0_axi_periph/M11_ARESETN] [get_bd_pins microblaze_0_axi_periph/M12_ARESETN] [get_bd_pins microblaze_0_axi_periph/M13_ARESETN] [get_bd_pins microblaze_0_axi_periph/M14_ARESETN] [get_bd_pins microblaze_0_axi_periph/M15_ARESETN] [get_bd_pins rst_clk_wiz_1_100M_1/peripheral_aresetn] [get_bd_pins xadc_wiz_0/s_axi_aresetn]
   connect_bd_net -net rst_clk_wiz_1_100M_bus_struct_reset [get_bd_pins microblaze_0_local_memory/SYS_Rst] [get_bd_pins rst_clk_wiz_1_100M/bus_struct_reset]
   connect_bd_net -net rst_clk_wiz_1_100M_interconnect_aresetn [get_bd_pins microblaze_0_axi_periph/ARESETN] [get_bd_pins rst_clk_wiz_1_100M/interconnect_aresetn]
   connect_bd_net -net rst_clk_wiz_1_100M_mb_reset [get_bd_pins microblaze_0/Reset] [get_bd_pins rst_clk_wiz_1_100M/mb_reset]
-  connect_bd_net -net rst_clk_wiz_1_100M_peripheral_aresetn [get_bd_pins AXI_Stream_Switch_3_0/aresetn] [get_bd_pins AXI_Stream_Switch_3_1/aresetn] [get_bd_pins FIFO_for_AXIS_0/rst] [get_bd_pins PPS_IO_0/rst] [get_bd_pins SPI_STARTUP_0/rst_n] [get_bd_pins TAI_IO_0/rst] [get_bd_pins axi_ethernet_0/s_axi_lite_resetn] [get_bd_pins axi_ethernet_0_fifo/s_axi_aresetn] [get_bd_pins axi_ethernet_1/s_axi_lite_resetn] [get_bd_pins axi_hwicap_0/s_axi_aresetn] [get_bd_pins axi_iic_0/s_axi_aresetn] [get_bd_pins axi_intc_0/s_axi_aresetn] [get_bd_pins axi_interconnect_0/ARESETN] [get_bd_pins axi_interconnect_0/M00_ARESETN] [get_bd_pins axi_interconnect_0/M01_ARESETN] [get_bd_pins axi_interconnect_0/M02_ARESETN] [get_bd_pins axi_interconnect_0/M03_ARESETN] [get_bd_pins axi_interconnect_0/M04_ARESETN] [get_bd_pins axi_interconnect_0/M05_ARESETN] [get_bd_pins axi_interconnect_0/M06_ARESETN] [get_bd_pins axi_interconnect_0/S00_ARESETN] [get_bd_pins axi_quad_spi_0/s_axi_aresetn] [get_bd_pins axi_quad_spi_1/s_axi_aresetn] [get_bd_pins axi_spi_sel/s_axi_aresetn] [get_bd_pins axi_timer_0/s_axi_aresetn] [get_bd_pins axi_timer_1/s_axi_aresetn] [get_bd_pins axi_uartlite_0/s_axi_aresetn] [get_bd_pins maroc_dc_0/m00_axis_aresetn] [get_bd_pins maroc_dc_0/m01_axis_aresetn] [get_bd_pins maroc_dc_0/s00_axi_aresetn] [get_bd_pins maroc_slow_control_0/s00_axi_aresetn] [get_bd_pins microblaze_0_axi_periph/M00_ARESETN] [get_bd_pins microblaze_0_axi_periph/M01_ARESETN] [get_bd_pins microblaze_0_axi_periph/M02_ARESETN] [get_bd_pins microblaze_0_axi_periph/M03_ARESETN] [get_bd_pins microblaze_0_axi_periph/M04_ARESETN] [get_bd_pins microblaze_0_axi_periph/M05_ARESETN] [get_bd_pins microblaze_0_axi_periph/M06_ARESETN] [get_bd_pins microblaze_0_axi_periph/M07_ARESETN] [get_bd_pins microblaze_0_axi_periph/M08_ARESETN] [get_bd_pins microblaze_0_axi_periph/S00_ARESETN] [get_bd_pins microblaze_0_axi_periph/S01_ARESETN] [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn]
+  connect_bd_net -net rst_clk_wiz_1_100M_peripheral_aresetn [get_bd_pins AXI_Stream_Switch_3_0/aresetn] [get_bd_pins AXI_Stream_Switch_3_1/aresetn] [get_bd_pins FIFO_for_AXIS_0/rst] [get_bd_pins PPS_IO_0/rst] [get_bd_pins PPS_IO_1/rst] [get_bd_pins SPI_STARTUP_0/rst_n] [get_bd_pins TAI_IO_0/rst] [get_bd_pins axi_ethernet_0/s_axi_lite_resetn] [get_bd_pins axi_ethernet_0_fifo/s_axi_aresetn] [get_bd_pins axi_ethernet_1/s_axi_lite_resetn] [get_bd_pins axi_hwicap_0/s_axi_aresetn] [get_bd_pins axi_iic_0/s_axi_aresetn] [get_bd_pins axi_intc_0/s_axi_aresetn] [get_bd_pins axi_interconnect_0/ARESETN] [get_bd_pins axi_interconnect_0/M00_ARESETN] [get_bd_pins axi_interconnect_0/M01_ARESETN] [get_bd_pins axi_interconnect_0/M02_ARESETN] [get_bd_pins axi_interconnect_0/M03_ARESETN] [get_bd_pins axi_interconnect_0/M04_ARESETN] [get_bd_pins axi_interconnect_0/M05_ARESETN] [get_bd_pins axi_interconnect_0/M06_ARESETN] [get_bd_pins axi_interconnect_0/S00_ARESETN] [get_bd_pins axi_quad_spi_0/s_axi_aresetn] [get_bd_pins axi_quad_spi_1/s_axi_aresetn] [get_bd_pins axi_spi_sel/s_axi_aresetn] [get_bd_pins axi_timer_0/s_axi_aresetn] [get_bd_pins axi_timer_1/s_axi_aresetn] [get_bd_pins axi_uartlite_0/s_axi_aresetn] [get_bd_pins maroc_dc_0/m00_axis_aresetn] [get_bd_pins maroc_dc_0/m01_axis_aresetn] [get_bd_pins maroc_dc_0/s00_axi_aresetn] [get_bd_pins maroc_slow_control_0/s00_axi_aresetn] [get_bd_pins microblaze_0_axi_periph/M00_ARESETN] [get_bd_pins microblaze_0_axi_periph/M01_ARESETN] [get_bd_pins microblaze_0_axi_periph/M02_ARESETN] [get_bd_pins microblaze_0_axi_periph/M03_ARESETN] [get_bd_pins microblaze_0_axi_periph/M04_ARESETN] [get_bd_pins microblaze_0_axi_periph/M05_ARESETN] [get_bd_pins microblaze_0_axi_periph/M06_ARESETN] [get_bd_pins microblaze_0_axi_periph/M07_ARESETN] [get_bd_pins microblaze_0_axi_periph/M08_ARESETN] [get_bd_pins microblaze_0_axi_periph/S00_ARESETN] [get_bd_pins microblaze_0_axi_periph/S01_ARESETN] [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn]
   connect_bd_net -net rx_0_1 [get_bd_ports J3pin5] [get_bd_pins axi_uartlite_0/rx]
   connect_bd_net -net sfp_los_i_0_1 [get_bd_ports user_sfp_0_sfp_los_i] [get_bd_pins wrc_board_quabo_Light_0/sfp_los_i]
   connect_bd_net -net sfp_rxn_i_0_1 [get_bd_ports user_sfp_0_sfp_rxn_i] [get_bd_pins wrc_board_quabo_Light_0/sfp_rxn_i]
@@ -1560,6 +1588,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net xlconstant_11_dout [get_bd_pins AXI_Stream_Switch_3_1/s2_axis_tkeep] [get_bd_pins xlconstant_11/dout]
   connect_bd_net -net xlconstant_12_dout [get_bd_pins HighSpeed_IM_v1_0_0/ph_elapsed_time] [get_bd_pins xlconstant_12/dout]
   connect_bd_net -net xlconstant_13_dout [get_bd_pins HighSpeed_PH_v1_0_0/im_elapsed_time] [get_bd_pins xlconstant_13/dout]
+  connect_bd_net -net xlconstant_14_dout [get_bd_pins PPS_IO_1/io_ctrl1] [get_bd_pins PPS_IO_1/pps_sw_in] [get_bd_pins xlconstant_14/dout]
   connect_bd_net -net xlconstant_1_dout [get_bd_pins axi_timer_0/capturetrig0] [get_bd_pins axi_timer_0/capturetrig1] [get_bd_pins axi_timer_0/freeze] [get_bd_pins xlconstant_1/dout]
   connect_bd_net -net xlconstant_2_dout [get_bd_pins rst_clk_wiz_1_100M_1/aux_reset_in] [get_bd_pins rst_clk_wiz_1_100M_1/ext_reset_in] [get_bd_pins xlconstant_2/dout]
   connect_bd_net -net xlconstant_3_dout [get_bd_pins rst_clk_wiz_1_100M/ext_reset_in] [get_bd_pins xlconstant_3/dout]
