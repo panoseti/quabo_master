@@ -34,19 +34,42 @@ module elapsed_time_gen(
     );
     
 //Register the one_pps signal with the 62.5MHz then the 250MHz
-reg one_pps_sync62m5;
+//(one_pps is synchronous to sysclk_in, from which clk_62m5 and the four 250MHz phases are derived)
+reg one_pps_sync62m5 = 1'b0;
 always @ (posedge clk_62m5) one_pps_sync62m5 <= one_pps;
 
-//Implement four counters with four phases
-//PHASE 0
-reg one_pps_sync250_0;
-reg one_pps_sync250_0_d1;
-wire counter_reset_0 = one_pps_sync250_0 && !one_pps_sync250_0_d1;
+//Counter resets
+//  The four 250MHz clocks are 0/90/180/270 degrees apart (1ns steps), and counter k must be reset
+//  k ns after counter 0. Timing of every reset is the same as the original chained design
+//  (reset_0 -> reset_1 -> reset_2 -> reset_3), but:
+//  1. the rising-edge detection is a register (no LUT on the 1ns path):
+//       counter_reset_0 <= sync62m5 & ~sync250_0  ==  sync250_0 & ~sync250_0_d1 one cycle later
+//  2. the copy sent to the other phases (counter_reset_0_x) is separate from the one that resets
+//     the 29-bit counter 0, so it has a small fanout and can be placed next to counter_reset_1;
+//  3. every phase takes its reset directly from phase 0, so 0->90 has 1ns, 0->180 2ns and 0->270 3ns
+//     (instead of three 1ns hops). Each phase still samples the 4ns-wide pulse exactly once, on the
+//     same edge as before.
+//  DONT_TOUCH keeps synthesis from merging the two equal phase-0 registers and keeps phys_opt from
+//  replicating the registers on the 1ns path.
+reg one_pps_sync250_0 = 1'b0;
+reg counter_reset_0 = 1'b0;                              // resets counter 0 (phase 0 -> phase 0, 4ns)
+(* DONT_TOUCH = "TRUE" *) reg counter_reset_0_x = 1'b0;  // to the other phases only
 always @ (posedge clk_250) begin
     one_pps_sync250_0 <= one_pps_sync62m5;
-    one_pps_sync250_0_d1 <= one_pps_sync250_0;
+    counter_reset_0   <= one_pps_sync62m5 & ~one_pps_sync250_0;
+    counter_reset_0_x <= one_pps_sync62m5 & ~one_pps_sync250_0;
 end
-//Counter- 29 bits at 500MHz gives a wrap time > 1sec
+
+(* DONT_TOUCH = "TRUE" *) reg counter_reset_1 = 1'b0;    // phase 0 -> 90: 1ns
+reg counter_reset_2 = 1'b0;                              // phase 0 -> 180: 2ns
+reg counter_reset_3 = 1'b0;                              // phase 0 -> 270: 3ns
+always @ (posedge clk_250_1) counter_reset_1 <= counter_reset_0_x;
+always @ (posedge clk_250_2) counter_reset_2 <= counter_reset_0_x;
+always @ (posedge clk_250_3) counter_reset_3 <= counter_reset_0_x;
+
+//Implement four counters with four phases
+//Counter- 29 bits at 250MHz gives a wrap time > 1sec
+//PHASE 0
 reg [28:0] ET0_counter = 0;
 reg [28:0] ET0_reg = 0;
 always @ (posedge clk_250) begin
@@ -57,26 +80,7 @@ always @ (posedge clk_250) begin
         ET0_counter <= ET0_counter + 1;
     ET0_reg <= ET0_counter;
 end
-
-//Reset the other counters with a delayed version of the counter0 reset
-reg counter_reset_1;
-reg counter_reset_2;
-reg counter_reset_3;
-always @ (posedge clk_250_1) counter_reset_1 <= counter_reset_0;
-always @ (posedge clk_250_2) counter_reset_2 <= counter_reset_1;
-always @ (posedge clk_250_3) counter_reset_3 <= counter_reset_2;
-
 //PHASE 1
-/*
-reg one_pps_sync250_1;
-reg one_pps_sync250_1_d1;
-wire counter_reset_1 = one_pps_sync250_1 && !one_pps_sync250_1_d1;
-always @ (posedge clk_250_1) begin
-    one_pps_sync250_1 <= one_pps_sync62m5;
-    one_pps_sync250_1_d1 <= one_pps_sync250_1;
-end
-*/
-//Counter- 29 bits at 500MHz gives a wrap time > 1sec
 reg [28:0] ET1_counter = 0;
 reg [28:0] ET1_reg = 0;
 always @ (posedge clk_250_1) begin
@@ -88,16 +92,6 @@ always @ (posedge clk_250_1) begin
     ET1_reg <= ET1_counter;
 end
 //PHASE 2
-/*
-reg one_pps_sync250_2;
-reg one_pps_sync250_2_d1;
-wire counter_reset_2 = one_pps_sync250_2 && !one_pps_sync250_2_d1;
-always @ (posedge clk_250_2) begin
-    one_pps_sync250_2 <= one_pps_sync62m5;
-    one_pps_sync250_2_d1 <= one_pps_sync250_2;
-end
-*/
-//Counter- 29 bits at 500MHz gives a wrap time > 1sec
 reg [28:0] ET2_counter = 0;
 reg [28:0] ET2_reg = 0;
 always @ (posedge clk_250_2) begin
@@ -109,16 +103,6 @@ always @ (posedge clk_250_2) begin
     ET2_reg <= ET2_counter;
 end
 //PHASE 3
-/*
-reg one_pps_sync250_3;
-reg one_pps_sync250_3_d1;
-wire counter_reset_3 = one_pps_sync250_3 && !one_pps_sync250_3_d1;
-always @ (posedge clk_250_3) begin
-    one_pps_sync250_3 <= one_pps_sync62m5;
-    one_pps_sync250_3_d1 <= one_pps_sync250_3;
-end
-*/
-//Counter- 29 bits at 500MHz gives a wrap time > 1sec
 reg [28:0] ET3_counter = 0;
 reg [28:0] ET3_reg = 0;
 always @ (posedge clk_250_3) begin
