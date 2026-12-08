@@ -1,7 +1,7 @@
 # Firmware ID of the Quabo (from quabo_master/scripts/create_binfile.tcl), run on the routed
-# design before write_bitstream. $VERSION: 4 characters, e.g. 2104.
+# design before write_bitstream. $VERSION: 4 characters, e.g. 0216.
 # The 64-bit INIT of ROM64X1_FWID = the 4 ASCII characters + (epoch seconds - 1e9), hex.
-if {[string length $VERSION] != 4} { set VERSION xxxx }
+if {[string length $VERSION] != 4} { set VERSION 0000 }
 set trunc_seconds [expr {[clock seconds] - 1000000000}]
 set trunc_seconds_hex [format %08X $trunc_seconds]
 scan $VERSION %c%c%c%c c0 c1 c2 c3

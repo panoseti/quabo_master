@@ -140,8 +140,8 @@ Notes:
 `FW_VERSION` comes from the git tag (`extensions/version.py`):
 
 - Tags are `vA.B`, where B must be even.
-- The QFP image gets version `A.B` and the BGA image `A.(B+1)`, written as 4 digits. For example, tag `v21.4` gives `2104` for QFP and `2105` for BGA.
-- A commit without a tag gives `xxxx` (development build).
+- The QFP image gets version `A.B` and the BGA image `A.(B+1)`, written as 4 digits. For example, tag `v21.6` gives `0216` for QFP and `0217` for BGA, the same numbering as the released images in `firmware/` (v21.4 is `0214`/`0215`). B must be 0 to 8.
+- A commit without its own tag gives `0000` (test build), even if an older commit has a tag. Test with the `0000` image, then tag the commit and build again for the release image.
 
 To release:
 
