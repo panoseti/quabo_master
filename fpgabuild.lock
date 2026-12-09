@@ -12,6 +12,7 @@
 "bd:base_mb/Bit_19_23" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_1_1" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_21_21" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_22_22_mech" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_23_23" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_24_27" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_28_28" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }

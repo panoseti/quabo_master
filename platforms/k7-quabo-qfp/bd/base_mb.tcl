@@ -523,6 +523,15 @@ proc create_root_design { parentCell } {
    CONFIG.DOUT_WIDTH {1} \
  ] $Bit_21_21
 
+  # Create instance: Bit_22_22_mech, and set properties
+  set Bit_22_22_mech [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice Bit_22_22_mech ]
+  set_property -dict [ list \
+   CONFIG.DIN_FROM {22} \
+   CONFIG.DIN_TO {22} \
+   CONFIG.DIN_WIDTH {32} \
+   CONFIG.DOUT_WIDTH {1} \
+ ] $Bit_22_22_mech
+
   # Create instance: Bit_23_23, and set properties
   set Bit_23_23 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice Bit_23_23 ]
   set_property -dict [ list \
@@ -1518,6 +1527,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net Bit_16_19_Dout [get_bd_pins Bit_19_23/Dout] [get_bd_pins flash_control_0/level]
   connect_bd_net -net Bit_19_24_Dout [get_bd_pins Bit_24_27/Dout] [get_bd_pins flash_control_0/width]
   connect_bd_net -net Bit_21_21_Dout [get_bd_pins Bit_21_21/Dout] [get_bd_pins StepDrive_ShutterCtr_0/shutter_command]
+  connect_bd_net -net Bit_22_22_mech_Dout [get_bd_pins Bit_22_22_mech/Dout] [get_bd_pins StepDrive_ShutterCtr_0/spare]
   connect_bd_net -net Bit_23_23_Dout [get_bd_pins Bit_23_23/Dout] [get_bd_pins pinout_three_state_0/d_in]
   connect_bd_net -net Bit_28_28_Dout [get_bd_pins Bit_28_28/Dout] [get_bd_pins clk_wiz_0/reset]
   connect_bd_net -net Bit_29_24_Dout [get_bd_pins Bit_29_24/Dout] [get_bd_pins firmware_ID_ROM_0/addr]
@@ -1599,7 +1609,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net axi_ethernet_0_userclk2_out [get_bd_pins axi_ethernet_0/userclk2_out] [get_bd_pins axi_ethernet_1/userclk2]
   connect_bd_net -net axi_ethernet_0_userclk_out [get_bd_pins axi_ethernet_0/userclk_out] [get_bd_pins axi_ethernet_1/userclk]
   connect_bd_net -net axi_gpio_0_gpio_io_o [get_bd_pins Bit_0_0/Din] [get_bd_pins Bit_10_13/Din] [get_bd_pins Bit_14_14/Din] [get_bd_pins Bit_15_15/Din] [get_bd_pins Bit_16_18/Din] [get_bd_pins Bit_19_23/Din] [get_bd_pins Bit_1_1/Din] [get_bd_pins Bit_24_27/Din] [get_bd_pins Bit_28_28/Din] [get_bd_pins Bit_29_29/Din] [get_bd_pins Bit_2_9/Din] [get_bd_pins Bit_30_30/Din] [get_bd_pins Bit_31_31/Din] [get_bd_pins GPIO/gpio_io_o]
-  connect_bd_net -net axi_gpio_0_gpio_io_o1 [get_bd_pins Bit_21_21/Din] [get_bd_pins Bit_23_23/Din] [get_bd_pins Bit_29_24/Din] [get_bd_pins Bit_30_30_mech/Din] [get_bd_pins Bit_3_0/Din] [get_bd_pins axi_gpio_mech/gpio_io_o]
+  connect_bd_net -net axi_gpio_0_gpio_io_o1 [get_bd_pins Bit_21_21/Din] [get_bd_pins Bit_22_22_mech/Din] [get_bd_pins Bit_23_23/Din] [get_bd_pins Bit_29_24/Din] [get_bd_pins Bit_30_30_mech/Din] [get_bd_pins Bit_3_0/Din] [get_bd_pins axi_gpio_mech/gpio_io_o]
   connect_bd_net -net axi_gpio_0_gpio_io_o2 [get_bd_pins SPI_STARTUP_0/spi_sel] [get_bd_pins axi_spi_sel/gpio_io_o]
   connect_bd_net -net axi_hwicap_0_ip2intc_irpt [get_bd_pins axi_hwicap_0/ip2intc_irpt] [get_bd_pins xlconcat_0/In7]
   connect_bd_net -net axi_quad_spi_0_io0_o [get_bd_pins SPI_MUX_1/spi_mosi1] [get_bd_pins axi_quad_spi_0/io0_o]
