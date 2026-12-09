@@ -18,6 +18,7 @@ The project is built with [fpgabuild](#1-install-fpgabuild) from the command lin
 | `hw/rtl/` | Top-level RTL (module references of the block design) |
 | `hw/ip/` | The 8 custom IPs, each built from source as a subproject |
 | `hw/tcl/` | Tcl steps of the image (firmware ID) |
+| `hw/sim/` | Module testbenches, run with `hw/sim/<module>/run.sh` (Vivado xsim; output in `build/sim/`) |
 | `sw/quabo_service/` | MicroBlaze software: `app/`, the generated BSP `bsp/`, `patches/`, `sw.toml` |
 | `flow.toml` | Timing checks |
 | `image.toml` | Flash image: firmware ID, bitstream with the software, `.bin` |
