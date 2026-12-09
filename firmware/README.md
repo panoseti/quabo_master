@@ -5,7 +5,7 @@ This directory holds the released flash images. Below is the main change of each
 | Directory | Contents |
 | --- | --- |
 | `latest/` | The current version, QFP and BGA. `fpgabuild release` writes the images here (see [Version and release](../README.md#5-version-and-release)) |
-| `quabo_<version>/` | Older versions, one subdirectory each. When a new version is released, the images in `latest/` move to their own `quabo_<version>/` |
+| `quabo_<QFP version>/` | Older versions, one subdirectory per release with both boards: the QFP image (even version) and the BGA image (the next odd version). For example `quabo_0200/` holds 0200 and 0201. When a new version is released, the images in `latest/` move to their own subdirectory |
 
 Versions up to v21.4(5) were released from the previous Vivado/SDK project, where they lived in `scripts/`. The file names keep the full image name `quabo_<version>_<FWID>`:
 
@@ -19,7 +19,8 @@ Versions up to v21.4(5) were released from the previous Vivado/SDK project, wher
 Not every image kept all three files:
 
 - only 0200 and 0201 have a `.bit`;
-- 0207 has no `.prm`.
+- 0207 has no `.prm`;
+- the BGA image 0205 of v20.4(5) was not kept, so `quabo_0204/` holds only 0204.
 
 `quabo_fwid/quabo_fwid.bit` is the intermediate bitstream of the old `create_binfile.tcl`. It matches none of the `.bin` files, so its version is unknown.
 

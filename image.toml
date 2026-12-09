@@ -24,6 +24,6 @@ builtin = "write_cfgmem"
 format  = "bin"                               # size and interface from the platform's [flash]
 
 # fpgabuild release writes the current version here; the previous one moves to
-# firmware/quabo_<version>/ (see firmware/README.md)
+# firmware/quabo_<QFP version>/ (see firmware/README.md)
 [release]
 dir = "firmware/latest"

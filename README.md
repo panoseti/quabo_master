@@ -24,7 +24,7 @@ The project is built with [fpgabuild](#1-install-fpgabuild) from the command lin
 | `image.toml` | Flash image: firmware ID, bitstream with the software, `.bin` |
 | `extensions/version.py` | Firmware version from the git tag |
 | `fpgabuild.lock` | IP versions used by the builds (generated; commit it) |
-| `firmware/` | Released flash images: the current version in `latest/`, older ones in `quabo_<version>/`, and the [version history](firmware/README.md) |
+| `firmware/` | Released flash images: the current version in `latest/`, older ones in `quabo_<QFP version>/` (QFP and BGA together), and the [version history](firmware/README.md) |
 
 ## 1. Install fpgabuild
 
@@ -147,17 +147,16 @@ Notes:
 Released images live in `firmware/`:
 
 - `firmware/latest/`: the current version, QFP and BGA. `fpgabuild release` writes here (`[release]` in `image.toml`).
-- `firmware/quabo_<version>/`: older versions, one subdirectory each.
+- `firmware/quabo_<QFP version>/`: older versions, one subdirectory per release with the QFP and the BGA image, e.g. `quabo_0214/` holds 0214 and 0215.
 - `firmware/README.md`: the changes of each version.
 
 To release, for example v21.6 when `latest/` holds v21.4 (0214/0215):
 
 ```bash
-# 1. Move the current release to its own subdirectories and write the notes of the new
-#    version in firmware/README.md, then commit (this goes into the tagged commit)
-mkdir -p firmware/quabo_0214 firmware/quabo_0215
-git mv firmware/latest/quabo_0214_* firmware/quabo_0214/
-git mv firmware/latest/quabo_0215_* firmware/quabo_0215/
+# 1. Move the current release (QFP and BGA) to its own subdirectory and write the notes
+#    of the new version in firmware/README.md, then commit (this goes into the tagged commit)
+mkdir firmware/quabo_0214
+git mv firmware/latest/* firmware/quabo_0214/
 git commit -am "docs: archive v21.4 images, add v21.6 notes"
 
 # 2. Tag, build and release both boards
