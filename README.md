@@ -24,7 +24,7 @@ The project is built with [fpgabuild](#1-install-fpgabuild) from the command lin
 | `image.toml` | Flash image: firmware ID, bitstream with the software, `.bin` |
 | `extensions/version.py` | Firmware version from the git tag |
 | `fpgabuild.lock` | IP versions used by the builds (generated; commit it) |
-| `firmware/` | Flash images released from the previous project, and the [version history](firmware/README.md) |
+| `firmware/` | Released flash images: the current version in `latest/`, older ones in `quabo_<version>/`, and the [version history](firmware/README.md) |
 
 ## 1. Install fpgabuild
 
@@ -144,18 +144,39 @@ Notes:
 - The QFP image gets version `A.B` and the BGA image `A.(B+1)`, written as 4 digits. For example, tag `v21.6` gives `0216` for QFP and `0217` for BGA, the same numbering as the released images in `firmware/` (v21.4 is `0214`/`0215`). B must be 0 to 8.
 - A commit without its own tag gives `0000` (test build), even if an older commit has a tag. Test with the `0000` image, then tag the commit and build again for the release image.
 
-To release:
+Released images live in `firmware/`:
+
+- `firmware/latest/`: the current version, QFP and BGA. `fpgabuild release` writes here (`[release]` in `image.toml`).
+- `firmware/quabo_<version>/`: older versions, one subdirectory each.
+- `firmware/README.md`: the changes of each version.
+
+To release, for example v21.6 when `latest/` holds v21.4 (0214/0215):
 
 ```bash
+# 1. Move the current release to its own subdirectories and write the notes of the new
+#    version in firmware/README.md, then commit (this goes into the tagged commit)
+mkdir -p firmware/quabo_0214 firmware/quabo_0215
+git mv firmware/latest/quabo_0214_* firmware/quabo_0214/
+git mv firmware/latest/quabo_0215_* firmware/quabo_0215/
+git commit -am "docs: archive v21.4 images, add v21.6 notes"
+
+# 2. Tag, build and release both boards
 git tag v21.6
 fpgabuild configure                                   # pick up the new version
-fpgabuild build   -B build/k7-quabo-qfp_xilinx-2018.3
+fpgabuild configure --platform k7-quabo-bga
+fpgabuild build   -B build/k7-quabo-qfp_xilinx-2018.3 # 0216
+fpgabuild build   -B build/k7-quabo-bga_xilinx-2018.3 # 0217
 fpgabuild release -B build/k7-quabo-qfp_xilinx-2018.3
+fpgabuild release -B build/k7-quabo-bga_xilinx-2018.3
+
+# 3. Commit the new images
+git add firmware/latest
+git commit -m "chore: release v21.6 images"
 ```
 
-`fpgabuild release` copies the image to `release/` only if all of the following hold:
+`fpgabuild release` copies the `.bin`, `.bit` and `.prm` to `firmware/latest/`, with a `.toml` note (tag, commit, timing, checksums), only if all of the following hold:
 
 - the commit has a tag;
-- the working tree is clean;
+- the working tree is clean (changes in `firmware/latest/` and `build/` do not count, but changes elsewhere in `firmware/` do, so commit step 1 first);
 - timing passed;
 - `fpgabuild.lock` matches the IP versions of the build.

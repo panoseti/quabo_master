@@ -1,14 +1,20 @@
 # Quabo firmware releases
 
-This directory holds the images that were released from the previous Vivado/SDK project, where they lived in `scripts/`. Below is the main change of each version.
+This directory holds the released flash images. Below is the main change of each version.
 
-Each image has its own subdirectory `quabo_<version>/`; the file names keep the full image name `quabo_<version>_<FWID>`. Each subdirectory contains:
+| Directory | Contents |
+| --- | --- |
+| `latest/` | The current version, QFP and BGA. `fpgabuild release` writes the images here (see [Version and release](../README.md#5-version-and-release)) |
+| `quabo_<version>/` | Older versions, one subdirectory each. When a new version is released, the images in `latest/` move to their own `quabo_<version>/` |
+
+Versions up to v21.4(5) were released from the previous Vivado/SDK project, where they lived in `scripts/`. The file names keep the full image name `quabo_<version>_<FWID>`:
 
 | File | Contents |
 | --- | --- |
 | `.bin` | 32 MB SPIx1 flash image (what panoseti_tftp writes to the flash) |
 | `.bit` | Bitstream, for JTAG |
 | `.prm` | Flash memory map written by `write_cfgmem` (text) |
+| `.toml` | Release note written by `fpgabuild release`: tag, commit, timing, checksums (from v21.6 on) |
 
 Not every image kept all three files:
 

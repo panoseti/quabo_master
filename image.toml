@@ -23,5 +23,7 @@ builtin = "embed_elf"
 builtin = "write_cfgmem"
 format  = "bin"                               # size and interface from the platform's [flash]
 
+# fpgabuild release writes the current version here; the previous one moves to
+# firmware/quabo_<version>/ (see firmware/README.md)
 [release]
-dir = "release"
+dir = "firmware/latest"
