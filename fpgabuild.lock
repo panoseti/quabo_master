@@ -19,6 +19,7 @@
 "bd:base_mb/Bit_29_29" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_2_9" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_30_30" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
+"bd:base_mb/Bit_30_30_mech" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_31_31" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/Bit_3_0" = { vlnv = "xilinx.com:ip:xlslice:1.0", rev = 1 }
 "bd:base_mb/ETH_CORE_CTRL_0" = { vlnv = "user.org:user:ETH_CORE_CTRL:2.1", rev = 1 }

@@ -114,3 +114,10 @@ set_false_path -from [get_ports pps_inout_0] -to [get_pins base_mb_i/dsync_0/ins
 
 
 
+
+#External 10 MHz reference from SMA (clk_10_p/n). It drives pps_cleaner (MMCM -> 200 MHz) and the
+#WR core external reference (clk_ext, and its ext PLL -> 62.5 MHz); Vivado derives those clocks.
+create_clock -period 100.000 -name clk_10m_ext [get_ports clk_10_p]
+#No fixed phase to the board clocks: asynchronous to all other clocks. Paths inside the group stay
+#timed, e.g. pps_cleaner pps_out (200 MHz) -> WR external PPS aligner (10 MHz).
+set_clock_groups -asynchronous -group [get_clocks -include_generated_clocks clk_10m_ext]

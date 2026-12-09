@@ -195,6 +195,8 @@ void Set_HV(u16* data_ptr);
 
 //Update the GPIO that controls the stim, hv_enable, etc
 void UpdateGPIO(void);
+//Update the output channel of axi_gpio_mech (shutter, focus, fan, pps_cleaner hold)
+void UpdateGPIO_mech(u32 transient);
 
 //Set one of the DACs that control the White Rabbit VCOsnetif
 void Set_WRDAC(u8 which_dac, u16 value);
@@ -212,9 +214,6 @@ void Set_Acquisition(u16* dataptr);
 
 //Reset the system
 void ResetSys(u16 reset_mask);
-
-//Set stepper motor
-void SetStepper(s16 steps);
 
 //Set channel Mask- a 1 in any bit position masks that channel
 void SetChannelMask(u8* data_ptr);
@@ -309,6 +308,9 @@ u8 ET_clk_reset = 0;
 u8 shutter_command = 1;
 u8 focus_limits_on = 0;
 u8 fan_speed = 0;
+//axi_gpio_mech bit30: 1 holds pps_cleaner in reset (pps_out = 0); after a release the next
+//PPS rising edge on SMA_J1 aligns it again. Command 0x11.
+u8 pps_cleaner_hold = 0;
 
 u8 flash_rate = 0;
 u8 flash_level = 0;
@@ -456,8 +458,8 @@ int main()
 		 /* Set the direction for all signals of first channel to be outputs, other to be inputs */
 		 XGpio_SetDataDirection(&Gpio_mech, GPIO_OUT_CHAN, 0x0);
 		 XGpio_SetDataDirection(&Gpio_mech, GPIO_IN_CHAN, 0xffffffff);
-		 //Set all outputs low
-		 XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, 0X200000);
+		 //Shutter command high, all other outputs low
+		 UpdateGPIO_mech(0);
 
 		 //Keep bit31 = ext_pps_io (1: SMA_J1 is an input, as the GPIO reset value C_DOUT_DEFAULT);
 		 //writing 0 here would turn J1 into an output until UpdateGPIO() below
@@ -949,7 +951,7 @@ recv_callback(void *arg, struct udp_pcb *tpcb,struct pbuf *p, struct ip4_addr *a
 			focus_limits_on = ((*(bptr+6) & 0x04) == 0x04);
 			fan_speed = (*(bptr+8) & 0x0f);
 			//OK to write the GPIO again even if the stepper is in motion
-			XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+			UpdateGPIO_mech(0);
 		}
 		if ((byte0 & 0x7f) == 0x06)   //Channel Mask
 		{
@@ -963,7 +965,7 @@ recv_callback(void *arg, struct udp_pcb *tpcb,struct pbuf *p, struct ip4_addr *a
 		if((byte0 & 0x7f)==0x08)
 		{
 			shutter_command = (*(bptr+1)&0x01);
-			XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+			UpdateGPIO_mech(0);
 		}
 		if((byte0 & 0x7f)==0x09) //led flasher selection
 		{
@@ -1056,6 +1058,11 @@ recv_callback(void *arg, struct udp_pcb *tpcb,struct pbuf *p, struct ip4_addr *a
 		{
 			ext_pps_io = (*(bptr+1)&0x01);
 			UpdateGPIO();
+		}
+		if((byte0 & 0x7f) == 0x11)	//pps_cleaner hold: byte 1 bit 0, 1 = hold, 0 = release
+		{
+			pps_cleaner_hold = (*(bptr+1)&0x01);
+			UpdateGPIO_mech(0);
 		}
 		if ((byte0 & 0x80) == 0x80)  //Echo the packet
 		{
@@ -1499,17 +1506,6 @@ void ResetSys(u16 reset_mask)
 	Xil_Out32(MAROC_DC + 36, regval);
 }
 
-//Set stepper motor
-void SetStepper(s16 steps)
-{
-	if (steps == 0) return;
-	//Write the step value to the LS 16 bits
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN,  (focus_limits_on <<23) | steps);
-	//Then pulse bit 16
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN,  (focus_limits_on <<23) | steps | 0x10000);
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN,  (focus_limits_on <<23) | steps);
-}
-
 //Set channel Mask- a 1 in any bit position masks that channel
 void SetChannelMask(u8* data_ptr)
 {
@@ -1568,6 +1564,15 @@ int GetHouseKeeping(void)
 	if ((SPI_RxBuf[0] & 0x20) == 0) return 0;
 	//Return a 16-bit result
 	return ((SPI_RxBuf[0] & 0xf)<<12) + (SPI_RxBuf[1]<<4) + (SPI_RxBuf[2]>>4);
+}
+
+//Write the output channel of axi_gpio_mech: the persistent state bits, plus the transient bits
+//of this write (FWID ROM address [29:24], stepper windings [3:0]). Every write must go through
+//here, so that a write for one function does not clear the bits of the others.
+void UpdateGPIO_mech(u32 transient)
+{
+	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, ((u32)pps_cleaner_hold << 30) |
+		(focus_limits_on << 23) | (shutter_command << 21) | (fan_speed << 17) | transient);
 }
 
 //Update the GPIO that controls the stim, hv_enable, etc
@@ -2288,13 +2293,13 @@ void get_FWID(void)
 	for (addr = 31; addr >= 0; addr--)
 	{
 		//XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (addr<<24) | (focus_limits_on <<23) | (shutter_power<<22) | (shutter_open<<21) | (fan_speed<<17));
-		XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (addr<<24) |(focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+		UpdateGPIO_mech(addr<<24);
 		FWID_0 = (FWID_0<<1) | ((XGpio_DiscreteRead(&Gpio_mech, GPIO_IN_CHAN) & 0x10) == 0x10);
 	}
 	for (addr = 63; addr >= 32; addr--)
 	{
 		//XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (addr<<24) | (focus_limits_on <<23) | (shutter_power<<22) | (shutter_open<<21) | (fan_speed<<17));
-		XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN,(addr<<24) | (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+		UpdateGPIO_mech(addr<<24);
 		FWID_1 = (FWID_1<<1) | ((XGpio_DiscreteRead(&Gpio_mech, GPIO_IN_CHAN) & 0x10) == 0x10);
 	}
 	//If the PCBrev_n pin is pulled down, it's a rev1 board
@@ -2322,7 +2327,7 @@ int set_focus(u16 target, int* statptr)
 	//Turn on the limit switch LED
 	focus_limits_on = 1;
 	//XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_power<<22) | (shutter_open<<21) | (fan_speed<<17));
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+	UpdateGPIO_mech(0);
 	//Read from flash where the stage was left. If no stored value, return is -1
 	int position = get_stored_focus();
 	xil_printf("position = %d\n", position);
@@ -2409,7 +2414,7 @@ int set_focus(u16 target, int* statptr)
 	*(statptr + 3) = move_stat;
 	focus_limits_on = 0;
 	//XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_power<<22) | (shutter_open<<21) | (fan_speed<<17));
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17));
+	UpdateGPIO_mech(0);
 	return 0;
 }
 //Move the stepper a number of steps,
@@ -2459,7 +2464,7 @@ void ChangeStepper(u8 phase)
 	else if (phase == 2) mask = 0xc;
 	else if (phase == 3) mask = 0x9;
 	//XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_power<<22) | (shutter_open<<21) | (fan_speed<<17) | mask);
-	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, (focus_limits_on <<23) | (shutter_command<<21) | (fan_speed<<17)| mask);
+	UpdateGPIO_mech(mask);
 }
 int get_stored_focus(void)
 {
