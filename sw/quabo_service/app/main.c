@@ -195,7 +195,7 @@ void Set_HV(u16* data_ptr);
 
 //Update the GPIO that controls the stim, hv_enable, etc
 void UpdateGPIO(void);
-//Update the output channel of axi_gpio_mech (shutter, shutter spare, focus, fan, pps_cleaner hold)
+//Update the output channel of axi_gpio_mech (shutter, shutter override, focus, fan, pps_cleaner hold)
 void UpdateGPIO_mech(u32 transient);
 
 //Set one of the DACs that control the White Rabbit VCOsnetif
@@ -306,9 +306,9 @@ u8 ET_clk_reset = 0;
 //u8 shutter_power = 0;
 //u8 shutter_open = 0;
 u8 shutter_command = 1;
-//axi_gpio_mech bit22: level on the shutter board's sd2_spare pin (D21, quabo at pos1 only).
+//axi_gpio_mech bit22: shutter override, on the shutter board's sd2_so pin (D21, quabo at pos1 only).
 //Command 0x12. Default low (also the GPIO reset value).
-u8 shutter_spare = 0;
+u8 shutter_override = 0;
 u8 focus_limits_on = 0;
 u8 fan_speed = 0;
 //axi_gpio_mech bit30: 1 holds pps_cleaner in reset (pps_out = 0); after a release the next
@@ -1067,9 +1067,9 @@ recv_callback(void *arg, struct udp_pcb *tpcb,struct pbuf *p, struct ip4_addr *a
 			pps_cleaner_hold = (*(bptr+1)&0x01);
 			UpdateGPIO_mech(0);
 		}
-		if((byte0 & 0x7f) == 0x12)	//shutter board spare output (D21): byte 1 bit 0, 1 = high, 0 = low
+		if((byte0 & 0x7f) == 0x12)	//shutter override (D21 on the shutter board): byte 1 bit 0, 1 = high, 0 = low
 		{
-			shutter_spare = (*(bptr+1)&0x01);
+			shutter_override = (*(bptr+1)&0x01);
 			UpdateGPIO_mech(0);
 		}
 		if ((byte0 & 0x80) == 0x80)  //Echo the packet
@@ -1580,7 +1580,7 @@ int GetHouseKeeping(void)
 void UpdateGPIO_mech(u32 transient)
 {
 	XGpio_DiscreteWrite(&Gpio_mech, GPIO_OUT_CHAN, ((u32)pps_cleaner_hold << 30) |
-		(focus_limits_on << 23) | ((u32)shutter_spare << 22) | (shutter_command << 21) | (fan_speed << 17) | transient);
+		(focus_limits_on << 23) | ((u32)shutter_override << 22) | (shutter_command << 21) | (fan_speed << 17) | transient);
 }
 
 //Update the GPIO that controls the stim, hv_enable, etc

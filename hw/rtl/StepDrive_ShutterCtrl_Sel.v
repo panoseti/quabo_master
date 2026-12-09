@@ -30,12 +30,12 @@ module StepDrive_ShutterCtrl_Sel(
     input [3:0]step_drive,
     //shutter control signals,
     input shutter_command,
-    input spare,            //quabo at pos1 (shutter): level driven on sd2_spare
+    input shutter_override, //quabo at pos1 (shutter): shutter override, driven on sd2_so
     output shutter_status,
     output light_sensor_status,
     //real FPGA pins
     output reg sd0_sc,      //step_drive0 shares the pin with shutter_command
-    output reg sd2_spare,   //step_drive2 shares the pin with spare
+    output reg sd2_so,      //step_drive2 shares the pin with shutter_override
     inout sd1_ss,       //step_drive1 shares the pin with shutter_status
     inout sd3_lss       //step_drive3 shares the pin with light_sensor_status
     );
@@ -50,17 +50,17 @@ always @(*)
             POS0:
                 begin
                     sd0_sc      = step_drive[0:0];
-                    sd2_spare   = step_drive[2:2];
+                    sd2_so      = step_drive[2:2];
                 end
             POS1:
                 begin
                     sd0_sc      = shutter_command;
-                    sd2_spare   = spare;
+                    sd2_so      = shutter_override;
                 end
             default://default status is low???
                 begin
                     sd0_sc      = 1'b0; 
-                    sd2_spare   = 1'b0;
+                    sd2_so      = 1'b0;
                 end
         endcase    
     end
