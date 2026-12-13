@@ -15,8 +15,9 @@ processor = "microblaze_0"
 sources       = ["app/*.c", "app/casper_src/*.c"]
 include_dirs  = ["app", "app/casper_include"]
 linker_script = "app/lscript.ld"
-# flags of the original SDK "Release" build
-cflags        = ["-Wall", "-O2", "-fmessage-length=0", "-ffunction-sections", "-fdata-sections"]
+# flags of the original SDK "Debug" build (the elf the original build procedure associates);
+# with the "Release" -O2 the board boots but does not answer ping
+cflags        = ["-Wall", "-O0", "-g3", "-fmessage-length=0", "-ffunction-sections", "-fdata-sections"]
 ldflags       = ["-Wl,--no-relax", "-Wl,--gc-sections"]
 
 # The BGA board (PCB_REV = 1) remaps the pixels; main.c tests #ifdef REMAP_FOR_BGA.
