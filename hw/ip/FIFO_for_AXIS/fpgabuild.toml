@@ -1,0 +1,26 @@
+# FIFO_for_AXIS: AXI4-Stream pass-through (the FIFO inside is commented out in the HDL).
+# Packaged as an IP for the quabo block design (from quabo_master/ip_repo/FIFO_FOR_AXIS/FIFO_FOR_AXIS.srcs/sources_1/component.xml).
+[project]
+name             = "FIFO_for_AXIS"
+version          = "1.4"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.rtl]
+sources = ["rtl/*.v"]
+
+[design.FIFO_for_AXIS]
+output = "ip"
+deps   = ["rtl"]
+top    = { name = "FIFO_for_AXIS" }
+
+[design.FIFO_for_AXIS.ip]
+display_name = "FIFO_for_AXIS_v1_4"
+description  = "FIFO_for_AXIS_v1_4"
+
+# All streams are on clk / rst (the original IP gives rst no POLARITY)
+[design.FIFO_for_AXIS.ip.ports]
+clk = { kind = "clock" }
+rst = { kind = "reset", clock = "clk" }
+"m_axis_*" = { clock = "clk", reset = "rst" }
+"s_axis_*" = { clock = "clk", reset = "rst" }

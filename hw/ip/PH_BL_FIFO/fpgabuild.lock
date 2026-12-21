@@ -1,0 +1,8 @@
+# fpgabuild.lock: IP versions used by the builds of this project (generated; commit it).
+# Updated by 'fpgabuild build' and 'fpgabuild ip update'; checked by 'fpgabuild build --locked'.
+
+[platform."k7"."xilinx@2018.3"]
+bl_bram = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "760b2627b3f6" }
+ph_bram = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "18cc6d8c3194" }
+phfifo = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "8282cb2276eb" }
+remap_bram = { vlnv = "xilinx.com:ip:blk_mem_gen:8.4", rev = 2, config_hash = "3194d9b1935a" }

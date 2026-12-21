@@ -1,0 +1,5 @@
+# fpgabuild.lock: IP versions used by the builds of this project (generated; commit it).
+# Updated by 'fpgabuild build' and 'fpgabuild ip update'; checked by 'fpgabuild build --locked'.
+
+[platform."k7"."xilinx@2018.3"]
+fifo_32by128 = { vlnv = "xilinx.com:ip:fifo_generator:13.2", rev = 3, config_hash = "f16509725537" }

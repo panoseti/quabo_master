@@ -1,0 +1,3 @@
+# Quabo with the BGA MAROC packages: the same FPGA board as the QFP version; only the pixel
+# map differs (PCB_REV = 1 in fpgabuild.toml: maroc_dc_0 PCB_REV, REMAP_FOR_BGA in software).
+extends = "../k7-quabo-qfp"

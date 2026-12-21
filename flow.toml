@@ -1,0 +1,6 @@
+# How the designs are built and when a build passes (fpgabuild defaults, written out).
+[timing]
+setup_margin = 0.0
+hold_margin  = 0.0
+pulse_margin = 0.0
+check_timing = "warn"

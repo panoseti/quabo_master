@@ -1,0 +1,27 @@
+# AXI_Stream_Switch_3: forwards one of three AXI4-Stream inputs (S0 first) to M0, a whole
+# frame at a time. Packaged as an IP for the quabo block design
+# (from quabo_master/ip_repo/AXI_Stream_Switch_3/AXI_Stream_Switch_3_1.0).
+[project]
+name             = "AXI_Stream_Switch_3"
+version          = "1.2"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.axis_switch3_rtl]
+sources = ["rtl/*.v"]
+
+[design.AXI_Stream_Switch_3]
+output = "ip"
+deps   = ["axis_switch3_rtl"]
+top    = { name = "AXI_Stream_Switch_3_v1_0" }
+
+[design.AXI_Stream_Switch_3.ip]
+display_name = "AXI_Stream_Switch_3_v1.2"
+description  = "Three input channel; add a sensitive signal"
+
+# All streams are on aclk / aresetn (active low)
+[design.AXI_Stream_Switch_3.ip.ports]
+aclk         = { kind = "clock" }
+aresetn      = { kind = "reset", polarity = "low", clock = "aclk" }
+"s?_axis_*"  = { clock = "aclk", reset = "aresetn" }
+"m_axis_*"   = { clock = "aclk", reset = "aresetn" }

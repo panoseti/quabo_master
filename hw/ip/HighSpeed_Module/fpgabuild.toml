@@ -1,0 +1,30 @@
+# HighSpeed_Module: builds the UDP packets of the imaging (IM) and pulse height (PH) modes
+# (packet header registers on AXI4-Lite, AXI4-Stream output). Packaged as an IP for the quabo
+# block design, used twice (MODE_SEL 0: IM, 1: PH) (from quabo_master/ip_repo/HighSpeed_IM_1.0).
+[project]
+name             = "HighSpeed_Module"
+version          = "4.0"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.highspeed_rtl]
+sources  = ["rtl/*.v"]
+requires = ["fifo_for_checksum", "dist_mem_gen_0"]   # .xci of the platform
+
+[design.HighSpeed_Module]
+output = "ip"
+deps   = ["highspeed_rtl"]
+top    = { name = "HighSpeed_IM_v1_0" }
+
+[design.HighSpeed_Module.ip]
+display_name = "HighSpeed_IM_v4_0"
+description  = "This IP core is used for high speed IM mode; elapsed_time is not a late value now; ip_checksum bug fixed;state_machine is in a standalone file;no axi im fifo now;"
+
+[design.HighSpeed_Module.ip.parameters]
+MODE_SEL = { default = 0, choices = [0, 1], display_name = "Mode Sel(0:IM 1:PH)" }
+
+[design.HighSpeed_Module.ip.ports]
+aclk                   = { kind = "clock" }
+aresetn                = { kind = "reset", polarity = "low", clock = "aclk" }
+"s_axi_packetheader_*" = { clock = "aclk", reset = "aresetn" }
+"m_axis_*"             = { clock = "aclk", reset = "aresetn" }

@@ -1,2 +1,20 @@
-scripts/*.jou
-scripts/*log
+# fpgabuild: build directories, this machine's settings, tool leftovers
+build/
+fpgabuild.local.toml
+__pycache__/
+*.jou
+*.log
+*.str
+.Xil/
+*.cache/
+*.hw/
+*.runs/
+*.sim/
+*.ip_user_files/
+*.gen/
+usage_statistics_webtalk.*
+webtalk*
+
+# wr-cores: keep its own files that the patterns above would match (the Vivado project
+# leftovers in rtl/wr-cores/syn/wrc_board_quabo_ip stay ignored)
+!/hw/ip/wrc_board_quabo_Light/rtl/wr-cores/ip_cores/gn4124-core/sw/gnurabbit/doc/gnurabbit.log

@@ -1,0 +1,48 @@
+# maroc_dc: MAROC data capture of the Quabo (the 4 MAROC chips: trigger, pulse height and
+# imaging modes, AXI4-Lite registers, two AXI4-Stream outputs). Packaged as an IP for the
+# quabo block design (from quabo_master/ip_repo/maroc_dc_1.0).
+# Only the files of the original component.xml are here: the GOE is gen_goe_lut (LUT6
+# primitives); GEN_GOE.v and the GOE ROM IPs are obsolete (see migration.md).
+[project]
+name             = "maroc_dc"
+version          = "2.1"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.maroc_dc_rtl]
+sources  = ["rtl/*.v"]
+requires = ["FIFO_32by512", "FIFO_64_to_32"]       # .xci of the platform
+
+[design.maroc_dc]
+output = "ip"
+deps   = ["maroc_dc_rtl"]
+top    = { name = "maroc_dc_v1_0" }
+
+[design.maroc_dc.ip]
+display_name = "maroc_dc_v2.1"
+description  = "MAROC data capture for the Quadrant Board, time clicks is 1us; counter is not frozen, when im state machine is reading data;acq_int is 16 bits now;add pps rst; fix clock setting bug;"
+
+[design.maroc_dc.ip.parameters]
+PCB_REV                = { default = 0,  choices = [0, 1], display_name = "Pcb Rev" }   # 0 QFP, 1 BGA pixel map
+C_S00_AXI_DATA_WIDTH   = { default = 32, choices = [32], editable = false }
+C_S00_AXI_ADDR_WIDTH   = { default = 6, editable = false }
+C_M00_AXIS_TDATA_WIDTH = { default = 32, choices = [32], editable = false }
+C_M00_AXIS_START_COUNT = { default = 32, min = 1 }
+C_M01_AXIS_TDATA_WIDTH = { default = 32, choices = [32, 64], editable = false }
+C_M01_AXIS_START_COUNT = { default = 32, min = 1 }
+
+[design.maroc_dc.ip.ports]
+s00_axi_aclk     = { kind = "clock" }
+s00_axi_aresetn  = { kind = "reset", polarity = "low", clock = "s00_axi_aclk" }
+"s00_axi_*"      = { clock = "s00_axi_aclk", reset = "s00_axi_aresetn" }
+m00_axis_aclk    = { kind = "clock" }
+m00_axis_aresetn = { kind = "reset", polarity = "low", clock = "m00_axis_aclk" }
+"m00_axis_*"     = { clock = "m00_axis_aclk", reset = "m00_axis_aresetn" }
+m01_axis_aclk    = { kind = "clock" }
+m01_axis_aresetn = { kind = "reset", polarity = "low", clock = "m01_axis_aclk" }
+"m01_axis_*"     = { clock = "m01_axis_aclk", reset = "m01_axis_aresetn" }
+hs_clk           = { kind = "clock" }
+bit_clk          = { kind = "clock" }
+frm_clk          = { kind = "clock" }
+ET_clk           = { kind = "clock" }
+ref_clk          = { kind = "clock" }

@@ -1,0 +1,30 @@
+# maroc_slow_control: slow control (configuration shift registers) of the 4 MAROC chips,
+# with AXI4-Lite registers. Packaged as an IP for the quabo block design
+# (from quabo_master/ip_repo/maroc_slow_control_1.0).
+[project]
+name             = "maroc_slow_control"
+version          = "1.0"
+default_platform = "k7"
+fpgabuild        = ">=0.5"
+
+[library.maroc_sc_rtl]
+sources  = ["rtl/*.v"]
+requires = ["fifo_32by128"]                    # .xci of the platform
+
+[design.maroc_slow_control]
+output = "ip"
+deps   = ["maroc_sc_rtl"]
+top    = { name = "maroc_slow_control_v1_0" }
+
+[design.maroc_slow_control.ip]
+display_name = "maroc_slow_control_v1.0"
+description  = "Slow control module for the Quadrant Board"
+
+[design.maroc_slow_control.ip.parameters]
+C_S00_AXI_DATA_WIDTH = { default = 32, choices = [32], editable = false }
+C_S00_AXI_ADDR_WIDTH = { default = 4, editable = false }
+
+[design.maroc_slow_control.ip.ports]
+s00_axi_aclk    = { kind = "clock" }
+s00_axi_aresetn = { kind = "reset", polarity = "low", clock = "s00_axi_aclk" }
+"s00_axi_*"     = { clock = "s00_axi_aclk", reset = "s00_axi_aresetn" }

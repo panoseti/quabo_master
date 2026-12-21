@@ -1,0 +1,44 @@
+# Quabo with the QFP MAROC packages: Kintex-7 xc7k160tfbg676-1, 32 MB SPI flash.
+backend = "xilinx"
+
+[toolchain]
+version = ">=2018.3"
+default = "2018.3"
+
+[target]
+part = "xc7k160tfbg676-1"
+# Directives of the original project's run strategy Performance_ExtraTimingOpt (2018.3)
+strategy = { place = "ExtraTimingOpt", phys_opt = "Explore", route = "NoTimingRelaxation" }
+
+[constraints]
+files = ["constraints/pinout.xdc", "constraints/timing.xdc", "constraints/placement.xdc"]
+
+# The block design (exported from quabo_master with write_bd_tcl -no_ip_version -include_layout).
+# Change after the export: axi_quad_spi_0 C_FIFO_DEPTH 0 (the stored 16 is rejected when the
+# script is replayed).
+[block_design.base_mb]
+tcl = "bd/base_mb.tcl"
+ooc = false                     # global synthesis of the BD IPs: the module reference IM_FIFO uses
+                                # the platform's imfifo, which an out-of-context run cannot see
+
+# FIFO of the module reference IM_FIFO (from quabo_master/ip_repo/imfifo/imfifo.xci)
+[provides.imfifo]
+ip      = "xilinx:fifo_generator"
+version = "13.2"
+[provides.imfifo.config]
+Data_Count_Width = 8
+FIFO_Implementation_rach = "Common_Clock_Distributed_RAM"
+FIFO_Implementation_wach = "Common_Clock_Distributed_RAM"
+FIFO_Implementation_wrch = "Common_Clock_Distributed_RAM"
+Full_Threshold_Assert_Value = 254
+Full_Threshold_Negate_Value = 253
+Input_Data_Width = 32
+Input_Depth = 256
+Output_Data_Width = 32
+Output_Depth = 256
+Read_Data_Count_Width = 8
+Write_Data_Count_Width = 8
+
+[flash]
+size_mb   = 32
+interface = "SPIx1"
